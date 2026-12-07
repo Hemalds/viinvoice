@@ -257,6 +257,228 @@
       flex-shrink: 0;
     }
 
+
+    /* BUSY-style A4 Invoice / Challan Sheet */
+    .busy-sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 8mm 9mm 8mm 9mm;
+      margin: 0 auto 24px auto;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10.5px;
+      line-height: 1.35;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .busy-box {
+      border: 1px solid #000;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+
+    .busy-top-header {
+      padding: 4px 8px 5px 8px;
+      border-bottom: 1px solid #000;
+      flex-shrink: 0;
+    }
+
+    .busy-top-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      line-height: 1.2;
+      margin-bottom: 1px;
+    }
+
+    .busy-company-block {
+      text-align: center;
+      max-width: 56%;
+      margin: 0 auto;
+    }
+
+    .busy-doc-title {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: underline;
+      margin-bottom: 1px;
+      letter-spacing: 0.3px;
+    }
+
+    .busy-company-name {
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: 0.4px;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+
+    .busy-party-grid {
+      display: flex;
+      border-bottom: 1px solid #000;
+      flex-shrink: 0;
+    }
+
+    .busy-party-left {
+      width: 46%;
+      border-right: 1px solid #000;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
+    }
+
+    .busy-party-right {
+      width: 54%;
+      padding: 6px 8px;
+      box-sizing: border-box;
+    }
+
+    .busy-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+
+    .busy-meta-table td {
+      padding: 1.5px 2px;
+      vertical-align: top;
+    }
+
+    .busy-items-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .busy-items-table {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+
+    .busy-items-table th,
+    .busy-items-table td {
+      border-right: 1px solid #000;
+      padding: 4px 6px;
+      vertical-align: top;
+    }
+
+    .busy-items-table th:last-child,
+    .busy-items-table td:last-child {
+      border-right: none;
+    }
+
+    .busy-items-table thead th {
+      border-bottom: 1px solid #000;
+      font-weight: 400;
+      font-size: 10.5px;
+      padding: 5px 6px;
+      vertical-align: middle;
+    }
+
+    .busy-filler-row {
+      height: 100%;
+    }
+
+    .busy-filler-row td {
+      height: 100%;
+    }
+
+    .busy-tax-block-row td {
+      border-top: 1px solid #000;
+      padding: 5px 6px;
+    }
+
+    .busy-grand-row td {
+      border-top: 1px solid #000;
+      border-bottom: 1px solid #000;
+      padding: 5px 6px;
+      vertical-align: middle;
+      font-size: 11px;
+    }
+
+    .busy-hsn-words {
+      padding: 6px 8px;
+      border-bottom: 1px solid #000;
+      flex-shrink: 0;
+    }
+
+    .busy-hsn-table {
+      border-collapse: collapse;
+      font-size: 10px;
+      margin-bottom: 6px;
+    }
+
+    .busy-hsn-table th {
+      font-weight: 400;
+      text-decoration: underline;
+      padding: 2px 10px 3px 0;
+      text-align: left;
+    }
+
+    .busy-hsn-table td {
+      padding: 1.5px 10px 1.5px 0;
+    }
+
+    .busy-bank-bar {
+      padding: 6px 8px;
+      border-bottom: 1px solid #000;
+      font-size: 10.5px;
+      flex-shrink: 0;
+    }
+
+    .busy-footer-grid {
+      display: flex;
+      flex-shrink: 0;
+    }
+
+    .busy-terms-box {
+      width: 42%;
+      border-right: 1px solid #000;
+      padding: 5px 8px 6px 8px;
+      font-size: 9.5px;
+      line-height: 1.35;
+      box-sizing: border-box;
+    }
+
+    .busy-sign-col {
+      width: 58%;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+
+    .busy-receiver-box {
+      border-bottom: 1px solid #000;
+      padding: 5px 8px;
+      min-height: 30px;
+      font-size: 10px;
+    }
+
+    .busy-auth-box {
+      flex: 1;
+      padding: 6px 8px 6px 8px;
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: right;
+      font-size: 10.5px;
+    }
+
     /* Responsive preview scaling */
     .preview-scroll-wrap {
       overflow-x: hidden;
@@ -280,7 +502,8 @@
       margin-bottom: 0;
     }
 
-    .tally-scale-frame .tally-sheet {
+    .tally-scale-frame .tally-sheet,
+    .tally-scale-frame .busy-sheet {
       margin: 0;
       transform-origin: top left;
     }
@@ -292,7 +515,8 @@
       margin: 0 !important;
     }
 
-    .pdf-capturing .tally-sheet {
+    .pdf-capturing .tally-sheet,
+    .pdf-capturing .busy-sheet {
       transform: none !important;
       box-shadow: none !important;
     }
@@ -512,7 +736,7 @@
               <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Document Setup</h2>
               <span id="editing-badge" class="text-xs px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-medium">New Entry</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1" for="f-doc-type">Document Type</label>
                 <select id="f-doc-type" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
@@ -551,6 +775,13 @@
                     <option value="inter-incl-28">IGST 28% (Incl.)</option>
                   </optgroup>
                   <option value="challan-no-tax">No Tax (Challan Only)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" for="f-print-format">Print Format</label>
+                <select id="f-print-format" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                  <option value="tally">Tally Format</option>
+                  <option value="busy">BUSY Format</option>
                 </select>
               </div>
             </div>
@@ -604,7 +835,7 @@
                 <input type="text" id="f-del-note-date" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-ref-no">Reference No. &amp; Date</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-ref-no">Reference No. &amp; Date / E-Way Bill No.</label>
                 <input type="text" id="f-ref-no" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
               </div>
               <div>
@@ -624,7 +855,11 @@
                 <input type="text" id="f-disp-doc" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-disp-through">Dispatched through</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-transport">Transport</label>
+                <input type="text" id="f-transport" placeholder="e.g. Transport Co." class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-disp-through">Dispatched through / Vehicle No.</label>
                 <input type="text" id="f-disp-through" placeholder="e.g. GJ-21-XX-1234" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
               </div>
               <div>
@@ -855,10 +1090,10 @@
           <div id="products-form-box" class="hidden mb-4 p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
             <div class="grid grid-cols-2 gap-2">
               <input type="hidden" id="mp-edit-idx" value="-1" />
-              <input type="text" id="mp-title" value="CONCRETE PAVER BLOCKS" placeholder="Description Title *" class="col-span-2 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              <input type="text" id="mp-title" value="Plastic Bags" placeholder="Description Title *" class="col-span-2 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
               <textarea id="mp-sub" rows="2" placeholder="Sub-description (optional — leave blank)" class="col-span-2 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg"></textarea>
-              <input type="text" id="mp-hsn" value="6810" placeholder="HSN/SAC" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
-              <input type="text" id="mp-unit" value="Sq.Ft." placeholder="Unit (Sq.Ft., Pcs, R.Ft.)" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              <input type="text" id="mp-hsn" value="3923" placeholder="HSN/SAC" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              <input type="text" id="mp-unit" value="Kgs." placeholder="Unit (Sq.Ft., Pcs, R.Ft.)" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
               <input type="number" step="0.01" id="mp-rate" placeholder="Default Rate" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
               <select id="mp-gst" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg">
                 <option value="0">GST 0%</option>
@@ -1058,6 +1293,7 @@
       const SAMPLE_INVOICE = {
         id: 'DOC-' + Date.now(),
         docType: 'Tax Invoice',
+        printFormat: 'busy',
         gstMode: 'intra-excl-18',
         invNo: '',
         date: todayLocalISO(),
@@ -1070,6 +1306,7 @@
         orderDate: '',
         dispDocNo: '',
         delNoteDate: '',
+        transport: '',
         dispThrough: '',
         destination: '',
         termsOfDelivery: '',
@@ -1088,11 +1325,11 @@
         items: [
           {
             pkgs: '',
-            title: '',
+            title: 'Plastic Bags',
             sub: '',
-            hsn: '6810',
+            hsn: '3923',
             qty: 0,
-            unit: 'Sq.Ft.',
+            unit: 'Kgs.',
             rate: 0,
             gstRate: 18
           }
@@ -1496,7 +1733,7 @@ function sheetToObjects(sheet) {
             }
           }
 
-          const hsnKey = (item.hsn || '6810').trim() || '6810';
+          const hsnKey = (item.hsn || '3923').trim() || '3923';
           if (!hsnMap[hsnKey]) {
             hsnMap[hsnKey] = { hsn: hsnKey, taxable: 0, cgstRate: gstPct / 2, cgstAmt: 0, sgstRate: gstPct / 2, sgstAmt: 0, igstRate: gstPct, igstAmt: 0, totalTax: 0 };
           }
@@ -1513,7 +1750,7 @@ function sheetToObjects(sheet) {
             sub: item.sub || '',
             hsn: hsnKey,
             qty,
-            unit: item.unit || 'Sq.Ft.',
+            unit: item.unit || 'Kgs.',
             displayRate,
             taxableAmt
           };
@@ -1538,7 +1775,7 @@ function sheetToObjects(sheet) {
           isNoTax,
           isInter,
           totalQty,
-          primaryUnit: primaryUnit || 'Sq.Ft.',
+          primaryUnit: primaryUnit || 'Kgs.',
           taxableTotal,
           cgstTotal,
           sgstTotal,
@@ -1863,6 +2100,228 @@ function sheetToObjects(sheet) {
         `;
       }
 
+
+      function fmtBusyDate(isoDate) {
+        if (!isoDate) return '';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        return parts[2] + '-' + parts[1] + '-' + parts[0];
+      }
+
+      function renderBusyCopy(doc, totals, copyLabel) {
+        const co = state.company;
+        const copyShort = copyLabel.includes('DUPLICATE')
+          ? 'Duplicate Copy'
+          : (copyLabel.includes('TRIPLICATE') ? 'Triplicate Copy' : 'Original Copy');
+        const isChallan = doc.docType === 'Delivery Challan';
+        const hideChallanPrice = isChallan && totals.computedItems.every(it => !(Number(it.displayRate) > 0) && !(Number(it.taxableAmt) > 0));
+        const docNoLabel = isChallan ? 'Challan No.' : (doc.docType === 'Invoice-cum-Challan' ? 'Invoice / Challan No.' : 'Invoice No.');
+        const addrLines = esc(co.address).replace(/\n/g, '<br>');
+        const shipBlock = !doc.sameAsBuyer && doc.consName ? `
+          <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #999;">
+            <div style="font-size:9.5px;font-weight:700;">Ship To :</div>
+            <div style="font-weight:700;">${esc(doc.consName)}</div>
+            <div>${esc(doc.consAddr).replace(/\n/g, '<br>')}</div>
+            ${doc.consGstin ? `<div>GSTIN / UIN : ${esc(doc.consGstin)}</div>` : ''}
+          </div>` : '';
+
+        const itemRowsHtml = totals.computedItems.map(it => {
+          const subLines = (it.sub || '').split('\n').filter(Boolean).map(l => `<div style="font-size:9.5px;padding-left:6px;">${esc(l)}</div>`).join('');
+          const pkgNote = it.pkgs ? `<div style="font-size:9.5px;padding-left:6px;">${esc(it.pkgs)}</div>` : '';
+          return `
+            <tr>
+              <td style="text-align:center;">${it.slNo}.</td>
+              <td>
+                <div>${esc(it.title)}</div>
+                ${subLines}
+                ${pkgNote}
+              </td>
+              <td style="text-align:center;">${esc(it.hsn)}</td>
+              <td style="text-align:right;">${fmtNum(it.qty)}</td>
+              <td>${esc(it.unit)}</td>
+              ${hideChallanPrice ? '' : `<td style="text-align:right;">${fmtNum(it.displayRate)}</td>
+              <td style="text-align:right;">${fmtNum(it.taxableAmt)}</td>`}
+            </tr>
+          `;
+        }).join('');
+
+        let taxSummaryLines = '';
+        let taxAmountLines = '';
+        if (!totals.isNoTax && !hideChallanPrice) {
+          if (totals.isInter) {
+            const r = totals.hsnRows[0] ? totals.hsnRows[0].igstRate : 18;
+            taxSummaryLines += `<div>Add &nbsp;:&nbsp; IGST &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; @ &nbsp;&nbsp;&nbsp; ${fmtNum(r)} %</div>`;
+            taxAmountLines += `<div>${fmtNum(totals.igstTotal)}</div>`;
+          } else {
+            const r = totals.hsnRows[0] ? totals.hsnRows[0].cgstRate : 9;
+            taxSummaryLines += `<div>Add &nbsp;:&nbsp; CGST &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; @ &nbsp;&nbsp;&nbsp; ${fmtNum(r)} %</div>`;
+            taxSummaryLines += `<div>Add &nbsp;:&nbsp; SGST &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; @ &nbsp;&nbsp;&nbsp; ${fmtNum(r)} %</div>`;
+            taxAmountLines += `<div>${fmtNum(totals.cgstTotal)}</div><div>${fmtNum(totals.sgstTotal)}</div>`;
+          }
+        }
+        if (!hideChallanPrice && doc.autoRound && totals.roundingOff !== 0) {
+          const isNeg = totals.roundingOff < 0;
+          taxSummaryLines += `<div>${isNeg ? 'Less' : 'Add'} &nbsp;:&nbsp; Rounded Off (${isNeg ? '-' : '+'})</div>`;
+          taxAmountLines += `<div>${fmtNum(Math.abs(totals.roundingOff))}</div>`;
+        }
+
+        const hsnBlockHtml = (totals.isNoTax || hideChallanPrice) ? '' : `
+          <div class="busy-hsn-words">
+            <table class="busy-hsn-table">
+              <thead>
+                <tr>
+                  <th>HSN/SAC</th>
+                  <th>Tax Rate</th>
+                  <th style="text-align:right;">Taxable Amt.</th>
+                  ${totals.isInter
+                    ? `<th style="text-align:right;">IGST Amt.</th>`
+                    : `<th style="text-align:right;">CGST Amt.</th><th style="text-align:right;">SGST Amt.</th>`
+                  }
+                  <th style="text-align:right;">Total Tax</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${totals.hsnRows.map(h => `
+                  <tr>
+                    <td>${esc(h.hsn)}</td>
+                    <td>${totals.isInter ? h.igstRate : (h.cgstRate + h.sgstRate)}%</td>
+                    <td style="text-align:right;">${fmtNum(h.taxable)}</td>
+                    ${totals.isInter
+                      ? `<td style="text-align:right;">${fmtNum(h.igstAmt)}</td>`
+                      : `<td style="text-align:right;">${fmtNum(h.cgstAmt)}</td><td style="text-align:right;">${fmtNum(h.sgstAmt)}</td>`
+                    }
+                    <td style="text-align:right;">${fmtNum(h.totalTax)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            <div style="font-size:10.5px;">${esc(numberToWordsIndian(totals.grandTotal).replace(/^INR\s+/, 'Rupees '))}</div>
+          </div>
+        `;
+
+        return `
+          <div class="busy-sheet">
+            <div class="busy-box">
+              <div class="busy-top-header">
+                <div class="busy-top-meta">
+                  <div>GSTIN &nbsp;: &nbsp;${esc(co.gstin)}</div>
+                  <div>${esc(copyShort)}</div>
+                </div>
+                <div class="busy-company-block">
+                  <div class="busy-doc-title">${esc(doc.docType).toUpperCase()}</div>
+                  <div class="busy-company-name">${esc(co.name)}</div>
+                  <div style="font-size:10px;line-height:1.3;">${addrLines}</div>
+                  ${co.email ? `<div style="font-size:10px;">email : ${esc(co.email)}</div>` : ''}
+                </div>
+              </div>
+
+              <div class="busy-party-grid">
+                <div class="busy-party-left">
+                  <div>
+                    <div>Party Details :</div>
+                    <div style="font-weight:700;margin-top:2px;">${esc(doc.buyerName)}</div>
+                    <div>${esc(doc.buyerAddr).replace(/\n/g, '<br>')}</div>
+                    ${shipBlock}
+                  </div>
+                  <div style="margin-top:10px;">
+                    <table style="width:100%;font-size:10.5px;border-collapse:collapse;">
+                      <tr><td style="width:36%;">GSTIN / UIN</td><td>: &nbsp;${esc(doc.buyerGstin)}</td></tr>
+                    </table>
+                  </div>
+                </div>
+                <div class="busy-party-right">
+                  <table class="busy-meta-table">
+                    <tr><td style="width:38%;">${docNoLabel}</td><td style="width:4%;">:</td><td><strong>${esc(doc.invNo)}</strong></td></tr>
+                    <tr><td>Dated</td><td>:</td><td>${esc(fmtBusyDate(doc.date))}</td></tr>
+                    <tr><td>Place of Supply</td><td>:</td><td>${esc(doc.buyerState)}${doc.buyerCode ? ' (' + esc(doc.buyerCode) + ')' : ''}</td></tr>
+                    <tr><td>Reverse Charge</td><td>:</td><td>${esc(doc.otherRef || 'N')}</td></tr>
+                    <tr><td>GR/RR No.</td><td>:</td><td>${esc(doc.dispDocNo)}</td></tr>
+                    <tr><td>Transport</td><td>:</td><td>${esc(doc.transport)}</td></tr>
+                    <tr><td>Vehicle No.</td><td>:</td><td>${esc(doc.dispThrough)}</td></tr>
+                    <tr><td>Station</td><td>:</td><td>${esc(doc.destination)}</td></tr>
+                    <tr><td>E-Way Bill No.</td><td>:</td><td>${esc(doc.refNo)}</td></tr>
+                  </table>
+                </div>
+              </div>
+
+              <div class="busy-items-wrap">
+                <table class="busy-items-table">
+                  <thead>
+                    <tr>
+                      <th style="width:${hideChallanPrice ? '6%' : '5%'};">S.N.</th>
+                      <th style="width:${hideChallanPrice ? '62%' : '45%'};text-align:left;">Description of Goods</th>
+                      <th style="width:${hideChallanPrice ? '12%' : '10%'};">HSN/SAC<br>Code</th>
+                      <th style="width:${hideChallanPrice ? '12%' : '10%'};text-align:right;">Qty.</th>
+                      <th style="width:${hideChallanPrice ? '8%' : '7%'};text-align:left;">Unit</th>
+                      ${hideChallanPrice ? '' : `<th style="width:10%;text-align:right;">Price</th>
+                      <th style="width:13%;text-align:right;">Amount (₹)</th>`}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${itemRowsHtml}
+                    <tr class="busy-filler-row">
+                      <td></td><td></td><td></td><td></td><td></td>${hideChallanPrice ? '' : '<td></td><td></td>'}
+                    </tr>
+                    ${hideChallanPrice ? '' : `
+                    <tr class="busy-tax-block-row">
+                      <td colspan="6" style="text-align:center;line-height:1.5;">
+                        <div style="display:inline-block;text-align:left;">
+                          ${taxSummaryLines || '&nbsp;'}
+                        </div>
+                      </td>
+                      <td style="text-align:right;line-height:1.5;">
+                        <div>${fmtNum(totals.taxableTotal)}</div>
+                        ${taxAmountLines}
+                      </td>
+                    </tr>
+                    `}
+                    <tr class="busy-grand-row">
+                      <td colspan="3" style="text-align:right;">Grand Total</td>
+                      <td style="text-align:right;">${fmtNum(totals.totalQty)}</td>
+                      <td>${esc(totals.primaryUnit)}</td>
+                      ${hideChallanPrice ? '' : `<td style="text-align:right;">₹</td>
+                      <td style="text-align:right;font-weight:700;">${fmtNum(totals.grandTotal)}</td>`}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              ${hsnBlockHtml}
+
+              <div class="busy-bank-bar">
+                <table style="border-collapse:collapse;font-size:10.5px;">
+                  <tr>
+                    <td style="vertical-align:top;padding-right:8px;">Bank Details :</td>
+                    <td>
+                      <div>${(co.bankName || co.bankIfsc) ? 'Branch &amp; IFSC code: ' : ''}${esc(co.bankName)}${co.bankIfsc ? ', ' + esc(co.bankIfsc) : ''}</div>
+                      <div>${co.bankAc ? 'A/c no.: ' + esc(co.bankAc) : ''}${co.bankHolder ? ' (' + esc(co.bankHolder) + ')' : ''}</div>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+
+              <div class="busy-footer-grid">
+                <div class="busy-terms-box">
+                  <div style="text-decoration:underline;font-weight:700;">Terms &amp; Conditions</div>
+                  <div>E.&amp; O.E.</div>
+                  <div>1. Goods once sold will not be taken back.</div>
+                  <div>2. Interest @ 18% p.a. will be charged if the payment is not made within the stipulated time.</div>
+                  <div>3. ${esc(co.jurisdiction || "Subject to 'Navsari' Jurisdiction only.")}</div>
+                  ${doc.paymentTerms ? `<div>4. Payment terms - ${esc(doc.paymentTerms)}</div>` : ''}
+                </div>
+                <div class="busy-sign-col">
+                  <div class="busy-receiver-box">Receiver's Signature &nbsp;:</div>
+                  <div class="busy-auth-box">
+                    <div style="font-weight:700;">for ${esc(co.name)}</div>
+                    <div>Authorised Signatory</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       function renderPreview() {
         const doc = state.current;
         const totals = computeTotals(doc);
@@ -1879,7 +2338,8 @@ function sheetToObjects(sheet) {
         if (document.getElementById('c-trip').checked) copies.push('TRIPLICATE FOR SUPPLIER');
         if (copies.length === 0) copies.push('ORIGINAL FOR RECIPIENT');
 
-        document.getElementById('preview-container').innerHTML = copies.map(c => `<div class="tally-scale-frame">${renderSheetCopy(doc, totals, c)}</div>`).join('');
+        const isBusy = (doc.printFormat || 'busy') === 'busy';
+        document.getElementById('preview-container').innerHTML = copies.map(c => `<div class="tally-scale-frame">${isBusy ? renderBusyCopy(doc, totals, c) : renderSheetCopy(doc, totals, c)}</div>`).join('');
         scalePreviewSheets();
         updateDupHint();
       }
@@ -1892,7 +2352,7 @@ function sheetToObjects(sheet) {
         const availW = Math.max(240, rawW - pad);
         const frames = container.querySelectorAll('.tally-scale-frame');
         frames.forEach(frame => {
-          const sheet = frame.querySelector('.tally-sheet');
+          const sheet = frame.querySelector('.tally-sheet, .busy-sheet');
           if (!sheet) return;
           sheet.style.transform = 'none';
           const naturalW = sheet.offsetWidth || 794;
@@ -1949,6 +2409,7 @@ function sheetToObjects(sheet) {
       function populateFormFromCurrent() {
         const d = state.current;
         document.getElementById('f-doc-type').value = d.docType || 'Tax Invoice';
+        document.getElementById('f-print-format').value = d.printFormat || 'busy';
         let gm = d.gstMode || 'intra-excl-18';
         if (gm === 'intra-excl' || gm === 'intra-incl' || gm === 'inter-excl' || gm === 'inter-incl') gm += '-18';
         d.gstMode = gm;
@@ -1964,6 +2425,7 @@ function sheetToObjects(sheet) {
         document.getElementById('f-order-date').value = d.orderDate || '';
         document.getElementById('f-disp-doc').value = d.dispDocNo || '';
         document.getElementById('f-del-note-date').value = d.delNoteDate || '';
+        document.getElementById('f-transport').value = d.transport || '';
         document.getElementById('f-disp-through').value = d.dispThrough || '';
         document.getElementById('f-dest').value = d.destination || '';
         document.getElementById('f-terms-del').value = d.termsOfDelivery || '';
@@ -2475,10 +2937,10 @@ function sheetToObjects(sheet) {
           if (Array.isArray(products)) {
             state.products = products.map((p, i) => ({
               id: p.Product_ID || ('PRD-' + (i + 1)),
-              title: p.Description_Title || 'CONCRETE PAVER BLOCKS',
+              title: p.Description_Title || 'Plastic Bags',
               sub: p.Default_Sub_Description || '',
-              hsn: String(p.HSN_SAC || '6810'),
-              unit: p.Default_Unit || 'Sq.Ft.',
+              hsn: String(p.HSN_SAC || '3923'),
+              unit: p.Default_Unit || 'Kgs.',
               rate: Number(String(p.Default_Rate || 0).replace(/[^0-9.-]/g, '')) || 0,
               gst: Number(String(p.GST_Rate_Pct || 18).replace(/[^0-9.-]/g, '')) || 18
             }));
@@ -2490,9 +2952,9 @@ function sheetToObjects(sheet) {
                 pkgs: li.No_Kind_Pkgs || '',
                 title: li.Description_Title || '',
                 sub: String(li.Sub_Description || '').replace(/ \| /g, '\n'),
-                hsn: String(li.HSN_SAC || '6810'),
+                hsn: String(li.HSN_SAC || '3923'),
                 qty: Number(String(li.Quantity || 0).replace(/[^0-9.-]/g, '')) || 0,
-                unit: li.Unit || 'Sq.Ft.',
+                unit: li.Unit || 'Kgs.',
                 rate: Number(String(li.Rate || 0).replace(/[^0-9.-]/g, '')) || 0,
                 gstRate: 18
               }));
@@ -2526,7 +2988,7 @@ function sheetToObjects(sheet) {
                 consCode: String(inv.Consignee_Code || '24'),
                 consGstin: '',
                 autoRound: true,
-                items: items.length ? items : [{ pkgs: '', title: 'CONCRETE PAVER BLOCKS', sub: '', hsn: '6810', qty: Number(inv.Total_Qty) || 0, unit: inv.Unit || 'Sq.Ft.', rate: 0, gstRate: 18 }]
+                items: items.length ? items : [{ pkgs: '', title: 'Plastic Bags', sub: '', hsn: '3923', qty: Number(inv.Total_Qty) || 0, unit: inv.Unit || 'Kgs.', rate: 0, gstRate: 18 }]
               };
             });
           }
@@ -2603,6 +3065,7 @@ function sheetToObjects(sheet) {
 
         const fieldMap = {
           'f-doc-type': 'docType',
+          'f-print-format': 'printFormat',
           'f-gst-mode': 'gstMode',
           'f-inv-no': 'invNo',
           'f-date': 'date',
@@ -2615,6 +3078,7 @@ function sheetToObjects(sheet) {
           'f-order-date': 'orderDate',
           'f-disp-doc': 'dispDocNo',
           'f-del-note-date': 'delNoteDate',
+          'f-transport': 'transport',
           'f-disp-through': 'dispThrough',
           'f-dest': 'destination',
           'f-terms-del': 'termsOfDelivery',
@@ -2684,7 +3148,7 @@ function sheetToObjects(sheet) {
         });
 
         document.getElementById('btn-add-item').addEventListener('click', () => {
-          state.current.items.push({ pkgs: '', title: 'CONCRETE PAVER BLOCKS', sub: '', hsn: '6810', qty: 0, unit: 'Sq.Ft.', rate: 0, gstRate: 18 });
+          state.current.items.push({ pkgs: '', title: 'Plastic Bags', sub: '', hsn: '3923', qty: 0, unit: 'Kgs.', rate: 0, gstRate: 18 });
           renderItemsEditor();
           renderPreview();
         });
@@ -2800,16 +3264,17 @@ function sheetToObjects(sheet) {
           state.current = {
             id: 'DOC-' + Date.now(),
             docType: state.current.docType || 'Tax Invoice',
+            printFormat: state.current.printFormat || 'busy',
             gstMode: state.current.gstMode || 'intra-excl',
             invNo: nextNum + '/26-27',
             date: todayLocalISO(),
             status: 'Issued',
             deliveryNote: '', paymentTerms: '', refNo: '', otherRef: '', orderNo: '', orderDate: '',
-            dispDocNo: '', delNoteDate: '', dispThrough: '', destination: '', termsOfDelivery: '',
+            dispDocNo: '', delNoteDate: '', transport: '', dispThrough: '', destination: '', termsOfDelivery: '',
             buyerName: '', buyerAddr: '', buyerState: 'Gujarat', buyerCode: '24', buyerGstin: '',
             sameAsBuyer: true, consName: '', consAddr: '', consState: 'Gujarat', consCode: '24', consGstin: '',
             autoRound: true,
-            items: [{ pkgs: '', title: 'CONCRETE PAVER BLOCKS', sub: '', hsn: '6810', qty: 0, unit: 'Sq.Ft.', rate: 0, gstRate: 18 }]
+            items: [{ pkgs: '', title: 'Plastic Bags', sub: '', hsn: '3923', qty: 0, unit: 'Kgs.', rate: 0, gstRate: 18 }]
           };
           populateFormFromCurrent();
           showToast('Started new blank document.');
@@ -2825,7 +3290,7 @@ function sheetToObjects(sheet) {
           const wasHidden = prevPane && prevPane.classList.contains('hidden');
           if (wasHidden) prevPane.classList.remove('hidden');
           const container = document.getElementById('preview-container');
-          const sheets = Array.from(container.querySelectorAll('.tally-sheet'));
+          const sheets = Array.from(container.querySelectorAll('.tally-sheet, .busy-sheet'));
           if (!sheets.length) {
             if (wasHidden) prevPane.classList.add('hidden');
             throw new Error('No invoice pages to export.');
@@ -3077,10 +3542,10 @@ function sheetToObjects(sheet) {
 
         document.getElementById('btn-add-product').addEventListener('click', () => {
           document.getElementById('mp-edit-idx').value = '-1';
-          document.getElementById('mp-title').value = 'CONCRETE PAVER BLOCKS';
+          document.getElementById('mp-title').value = 'Plastic Bags';
           document.getElementById('mp-sub').value = '';
-          document.getElementById('mp-hsn').value = '6810';
-          document.getElementById('mp-unit').value = 'Sq.Ft.';
+          document.getElementById('mp-hsn').value = '3923';
+          document.getElementById('mp-unit').value = 'Kgs.';
           document.getElementById('mp-rate').value = '';
           document.getElementById('mp-gst').value = '18';
           document.getElementById('products-form-box').classList.remove('hidden');
@@ -3095,8 +3560,8 @@ function sheetToObjects(sheet) {
             id: editIdx >= 0 && state.products[editIdx] ? state.products[editIdx].id : ('PRD-' + String(Date.now()).slice(-5)),
             title,
             sub,
-            hsn: document.getElementById('mp-hsn').value.trim() || '6810',
-            unit: document.getElementById('mp-unit').value.trim() || 'Sq.Ft.',
+            hsn: document.getElementById('mp-hsn').value.trim() || '3923',
+            unit: document.getElementById('mp-unit').value.trim() || 'Kgs.',
             rate: parseFloat(document.getElementById('mp-rate').value) || 0,
             gst: parseFloat(document.getElementById('mp-gst').value) || 18
           };
@@ -3134,8 +3599,8 @@ function sheetToObjects(sheet) {
               document.getElementById('mp-edit-idx').value = String(idx);
               document.getElementById('mp-title').value = p.title || '';
               document.getElementById('mp-sub').value = p.sub || '';
-              document.getElementById('mp-hsn').value = p.hsn || '6810';
-              document.getElementById('mp-unit').value = p.unit || 'Sq.Ft.';
+              document.getElementById('mp-hsn').value = p.hsn || '3923';
+              document.getElementById('mp-unit').value = p.unit || 'Kgs.';
               document.getElementById('mp-rate').value = p.rate || 0;
               document.getElementById('mp-gst').value = p.gst || 18;
               document.getElementById('products-form-box').classList.remove('hidden');
@@ -3271,7 +3736,7 @@ function sheetToObjects(sheet) {
                 dispThrough: cols[9] || '',
                 autoRound: true,
                 status: cols[19] || 'Issued',
-                items: [{ pkgs: '', title: 'CONCRETE PAVER BLOCKS', sub: '', hsn: '6810', qty: parseFloat(cols[10]) || 0, unit: cols[11] || 'Sq.Ft.', rate: 0, manualAmount: parseFloat(cols[12]) || 0, gstRate: 18 }]
+                items: [{ pkgs: '', title: 'Plastic Bags', sub: '', hsn: '3923', qty: parseFloat(cols[10]) || 0, unit: cols[11] || 'Kgs.', rate: 0, manualAmount: parseFloat(cols[12]) || 0, gstRate: 18 }]
               });
               imported++;
             }
