@@ -1,0 +1,3427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#18181b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Invoice" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Tally-style A4 Invoice / Challan Sheet */
+    .tally-sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 9mm 10mm 8mm 10mm;
+      margin: 0 auto 24px auto;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10.5px;
+      line-height: 1.4;
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tally-top-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: end;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding-bottom: 2px;
+      flex-shrink: 0;
+    }
+
+    .tally-top-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.3;
+      color: #000;
+      white-space: nowrap;
+    }
+
+    .tally-copy-label {
+      text-align: right;
+      font-style: italic;
+      font-size: 10.5px;
+      line-height: 1.3;
+      color: #000;
+      white-space: nowrap;
+    }
+
+    .tally-box {
+      border: 1px solid #000;
+      width: 100%;
+      box-sizing: border-box;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tally-header-grid {
+      display: flex;
+      border-bottom: 1px solid #000;
+      flex-shrink: 0;
+    }
+
+    .tally-header-left {
+      width: 50%;
+      border-right: 1px solid #000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tally-party-block {
+      padding: 5px 7px 7px 7px;
+      border-bottom: 1px solid #000;
+    }
+
+    .tally-party-block:last-child {
+      border-bottom: none;
+      flex: 1;
+    }
+
+    .tally-header-right {
+      width: 50%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tally-meta-row {
+      display: flex;
+      border-bottom: 1px solid #000;
+      min-height: 32px;
+    }
+
+    .tally-meta-row:last-child {
+      border-bottom: none;
+      flex: 1;
+    }
+
+    .tally-meta-cell {
+      width: 50%;
+      padding: 4px 6px 6px 6px;
+      box-sizing: border-box;
+    }
+
+    .tally-meta-cell:first-child {
+      border-right: 1px solid #000;
+    }
+
+    .tally-meta-cell.full {
+      width: 100%;
+      border-right: none;
+    }
+
+    .tally-label {
+      font-size: 9.5px;
+      color: #111;
+      line-height: 1.3;
+    }
+
+    .tally-val {
+      font-weight: 700;
+      font-size: 10.5px;
+      margin-top: 2px;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .tally-items-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tally-items-table {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+
+    .tally-items-table th,
+    .tally-items-table td {
+      border-right: 1px solid #000;
+      padding: 4px 5px;
+      vertical-align: top;
+    }
+
+    .tally-items-table th:last-child,
+    .tally-items-table td:last-child {
+      border-right: none;
+    }
+
+    .tally-items-table thead th {
+      border-bottom: 1px solid #000;
+      font-weight: 400;
+      text-align: center;
+      font-size: 10px;
+      line-height: 1.3;
+      padding: 6px 4px 8px 4px;
+      vertical-align: middle;
+    }
+
+    .tally-items-body td {
+      padding-top: 6px;
+      padding-bottom: 4px;
+    }
+
+    .tally-filler-row {
+      height: 100%;
+    }
+
+    .tally-filler-row td {
+      height: 100%;
+    }
+
+    .tally-total-row td {
+      border-top: 1px solid #000;
+      border-bottom: 1px solid #000;
+      padding: 6px 5px 8px 5px;
+      vertical-align: middle;
+      line-height: 1.3;
+    }
+
+    .tally-words-bar {
+      padding: 5px 7px 7px 7px;
+      border-bottom: 1px solid #000;
+      flex-shrink: 0;
+    }
+
+    .tally-hsn-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 10px;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+
+    .tally-hsn-table th,
+    .tally-hsn-table td {
+      border-right: 1px solid #000;
+      border-bottom: 1px solid #000;
+      padding: 4px 5px 6px 5px;
+      vertical-align: middle;
+    }
+
+    .tally-hsn-table th:last-child,
+    .tally-hsn-table td:last-child {
+      border-right: none;
+    }
+
+    .tally-footer-section {
+      padding: 6px 7px 0 7px;
+      flex-shrink: 0;
+    }
+
+    .tally-sign-box {
+      border-top: 1px solid #000;
+      border-left: 1px solid #000;
+      padding: 5px 8px 8px 8px;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: right;
+    }
+
+    .tally-bottom-note {
+      text-align: center;
+      margin-top: 6px;
+      font-size: 10px;
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    /* Responsive preview scaling */
+    .preview-scroll-wrap {
+      overflow-x: hidden;
+      padding: 10px;
+      background: #e2e8f0;
+      border-radius: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .preview-scroll-wrap {
+        padding: 16px;
+      }
+    }
+
+    .tally-scale-frame {
+      margin: 0 auto 16px auto;
+      overflow: hidden;
+    }
+
+    .tally-scale-frame:last-child {
+      margin-bottom: 0;
+    }
+
+    .tally-scale-frame .tally-sheet {
+      margin: 0;
+      transform-origin: top left;
+    }
+
+    .pdf-capturing .tally-scale-frame {
+      width: auto !important;
+      height: auto !important;
+      overflow: visible !important;
+      margin: 0 !important;
+    }
+
+    .pdf-capturing .tally-sheet {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      html, body {
+        display: block !important;
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+      }
+      main {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #view-editor,
+      #editor-preview-pane,
+      .print-only-wrap {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #fff !important;
+        overflow: visible !important;
+      }
+      .tally-scale-frame {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .tally-scale-frame:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .tally-sheet {
+        transform: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm;
+        height: 296mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Hardlock Password Gate (blocks entire web app until verified with Apps Script SECRET_KEY) -->
+  <div id="app-hardlock-overlay" class="no-print fixed inset-0 z-[100] bg-zinc-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow shrink-0">&#128274;</div>
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Invoice</h2>
+          <p class="text-xs text-slate-500">Password Protected &bull; Apps Script Authentication</p>
+        </div>
+      </div>
+
+      <div id="hardlock-url-wrap" class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-semibold text-slate-700" for="hardlock-gs-url">Apps Script Web App URL (<code class="bg-slate-100 px-1 rounded">/exec</code>)</label>
+        </div>
+        <input type="url" id="hardlock-gs-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500" />
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-slate-700" for="hardlock-password">Password</label>
+        <input type="password" id="hardlock-password" placeholder="Enter password" autocomplete="current-password" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500" />
+      </div>
+
+      <p id="hardlock-error" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" id="btn-toggle-hardlock-url" class="text-xs text-teal-600 hover:underline font-medium">Change Web App URL</button>
+        <button type="button" id="btn-hardlock-unlock" class="px-5 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold shadow-sm transition">Unlock Web App</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Top Navigation Bar -->
+  <header class="no-print bg-zinc-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-teal-600 flex items-center justify-center font-bold text-white text-xs sm:text-sm tracking-wide shadow shrink-0">VI</div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">Invoice</h1>
+          <p class="hidden sm:block text-[11px] text-slate-400 truncate">Tax Invoice &bull; Invoice-cum-Challan &bull; Google Sheets Sync</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-zinc-800 p-1 rounded-lg" aria-label="Main views">
+        <button type="button" data-tab="editor" class="tab-btn px-3 py-1.5 rounded-md text-xs lg:text-sm font-medium transition bg-teal-600 text-white">Editor &amp; Preview</button>
+        <button type="button" data-tab="register" class="tab-btn px-3 py-1.5 rounded-md text-xs lg:text-sm font-medium transition text-slate-300 hover:text-white hover:bg-zinc-700">Register (<span id="reg-count-badge">0</span>)</button>
+        <button type="button" data-tab="masters" class="tab-btn px-3 py-1.5 rounded-md text-xs lg:text-sm font-medium transition text-slate-300 hover:text-white hover:bg-zinc-700">Clients &amp; Items</button>
+        <button type="button" data-tab="sheets" class="tab-btn px-3 py-1.5 rounded-md text-xs lg:text-sm font-medium transition text-slate-300 hover:text-white hover:bg-zinc-700 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400" id="sync-dot"></span>
+          <span id="header-sync-label">Sheets Synced</span>
+        </button>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btn-new-doc" class="px-2.5 py-1.5 rounded-lg bg-zinc-700 hover:bg-zinc-600 text-xs font-medium transition">+ New</button>
+        <button type="button" id="btn-save-doc" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold transition shadow-sm">Save</button>
+        <button type="button" id="btn-download-pdf" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-semibold transition shadow-sm"><span class="sm:hidden">PDF</span><span class="hidden sm:inline">Download PDF</span></button>
+        <button type="button" id="btn-share-pdf" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold transition shadow-sm"><span class="sm:hidden">Share</span><span class="hidden sm:inline">Share PDF</span></button>
+        <button type="button" id="btn-print-doc" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-zinc-700 hover:bg-zinc-600 text-xs font-medium transition" title="Browser Print (when hosted)">Print</button>
+        <button type="button" id="btn-lock-app" class="px-2.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-xs font-semibold transition" title="Lock Web App">&#128274; Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 bg-zinc-900 border-t-2 border-teal-500 shadow-2xl grid grid-cols-4 p-1 gap-1" aria-label="Mobile navigation">
+    <button type="button" data-tab="editor" class="mob-tab-btn py-2 px-1 rounded-lg flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-white bg-teal-600 shadow">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <span>Invoice</span>
+    </button>
+    <button type="button" data-tab="register" class="mob-tab-btn py-2 px-1 rounded-lg flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-200 hover:bg-zinc-800">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+      <span>Register (<span id="mob-reg-count">0</span>)</span>
+    </button>
+    <button type="button" data-tab="masters" class="mob-tab-btn py-2 px-1 rounded-lg flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-200 hover:bg-zinc-800">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span>Clients/Items</span>
+    </button>
+    <button type="button" data-tab="sheets" class="mob-tab-btn py-2 px-1 rounded-lg flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-200 hover:bg-zinc-800 relative">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border border-zinc-900 absolute top-1.5 right-5" id="mob-sync-dot"></span>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      <span>Sheets</span>
+    </button>
+  </nav>
+
+  <!-- Rename vs Save as New Modal -->
+  <div id="rename-new-modal" class="no-print hidden fixed inset-0 z-50 bg-zinc-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-5 space-y-3">
+      <h3 class="text-base font-bold text-slate-900">Save as New or Replace Existing?</h3>
+      <p id="rename-new-msg" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex flex-wrap justify-end gap-2 pt-1">
+        <button type="button" id="btn-rn-cancel" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg font-medium">Cancel</button>
+        <button type="button" id="btn-rn-replace" class="px-3 py-1.5 text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold rounded-lg">Replace Existing</button>
+        <button type="button" id="btn-rn-new" class="px-4 py-1.5 text-xs bg-teal-600 hover:bg-teal-500 text-white font-semibold rounded-lg">Save as New Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Duplicate Number Warning Modal -->
+  <div id="dup-warn-modal" class="no-print hidden fixed inset-0 z-50 bg-zinc-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-amber-200 max-w-sm w-full p-5 space-y-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0">!</div>
+        <h3 id="dup-warn-title" class="text-base font-bold text-slate-900">Duplicate Number Warning</h3>
+      </div>
+      <p id="dup-warn-msg" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="btn-dup-cancel" class="px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 rounded-lg font-medium">Cancel</button>
+        <button type="button" id="btn-dup-proceed" class="px-4 py-1.5 text-xs bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-lg">Proceed Anyway</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Passcode Unlock Modal -->
+  <div id="passcode-modal" class="no-print hidden fixed inset-0 z-50 bg-zinc-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Unlock Google Sheets Sync</h3>
+        <button type="button" id="btn-close-passcode-modal" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600">Enter the <code class="bg-slate-100 px-1 rounded">SECRET_KEY</code> passcode from your <code class="bg-slate-100 px-1 rounded">Code.gs</code> script. It is saved only on this device.</p>
+      <input type="password" id="modal-passcode-input" placeholder="Enter secret passcode" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500" />
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="btn-skip-passcode" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">Work Offline</button>
+        <button type="button" id="btn-submit-passcode" class="px-4 py-1.5 text-xs bg-teal-600 hover:bg-teal-500 text-white font-semibold rounded-lg">Unlock &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-16 md:bottom-5 right-4 z-50 hidden max-w-sm bg-zinc-900 text-white text-sm px-4 py-3 rounded-xl shadow-xl border border-zinc-700 flex items-center gap-2.5"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 pb-20 md:pb-6">
+
+    <!-- VIEW 1: EDITOR & LIVE PREVIEW -->
+    <section id="view-editor" class="view-section">
+      <!-- Mobile/Tablet Sub-view Toggle -->
+      <div class="no-print xl:hidden sticky top-[52px] z-20 bg-slate-50/95 backdrop-blur-xs py-1.5 mb-3">
+        <div class="grid grid-cols-2 gap-2 bg-slate-200 p-1.5 rounded-xl border border-slate-300 shadow-sm">
+          <button type="button" id="subtab-form" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-teal-600 text-white shadow-md transition flex items-center justify-center gap-1.5">Edit Details</button>
+          <button type="button" id="subtab-preview" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-800 border border-slate-300 shadow-xs transition flex items-center justify-center gap-1.5">View A4 Preview</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+        <!-- Left Form Panel -->
+        <div id="editor-form-pane" class="no-print xl:col-span-5 space-y-4 bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm">
+
+          <!-- Document Type & Copies -->
+          <div class="pb-3 border-b border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Document Setup</h2>
+              <span id="editing-badge" class="text-xs px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-medium">New Entry</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" for="f-doc-type">Document Type</label>
+                <select id="f-doc-type" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                  <option value="Tax Invoice">Tax Invoice</option>
+                  <option value="Invoice-cum-Challan">Invoice-cum-Challan</option>
+                  <option value="Delivery Challan">Delivery Challan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" for="f-gst-mode">GST &amp; Pricing Mode</label>
+                <select id="f-gst-mode" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                  <optgroup label="CGST + SGST (Rate Excl. GST)">
+                    <option value="intra-excl-18">CGST 9% + SGST 9% (18% Excl.)</option>
+                    <option value="intra-excl-5">CGST 2.5% + SGST 2.5% (5% Excl.)</option>
+                    <option value="intra-excl-12">CGST 6% + SGST 6% (12% Excl.)</option>
+                    <option value="intra-excl-28">CGST 14% + SGST 14% (28% Excl.)</option>
+                    <option value="intra-excl-0">CGST 0% + SGST 0% (0% Nil)</option>
+                  </optgroup>
+                  <optgroup label="CGST + SGST (Rate Incl. GST)">
+                    <option value="intra-incl-18">CGST 9% + SGST 9% (18% Incl.)</option>
+                    <option value="intra-incl-5">CGST 2.5% + SGST 2.5% (5% Incl.)</option>
+                    <option value="intra-incl-12">CGST 6% + SGST 6% (12% Incl.)</option>
+                    <option value="intra-incl-28">CGST 14% + SGST 14% (28% Incl.)</option>
+                  </optgroup>
+                  <optgroup label="IGST (Rate Excl. GST)">
+                    <option value="inter-excl-18">IGST 18% (Excl.)</option>
+                    <option value="inter-excl-5">IGST 5% (Excl.)</option>
+                    <option value="inter-excl-12">IGST 12% (Excl.)</option>
+                    <option value="inter-excl-28">IGST 28% (Excl.)</option>
+                    <option value="inter-excl-0">IGST 0% (Nil)</option>
+                  </optgroup>
+                  <optgroup label="IGST (Rate Incl. GST)">
+                    <option value="inter-incl-18">IGST 18% (Incl.)</option>
+                    <option value="inter-incl-5">IGST 5% (Incl.)</option>
+                    <option value="inter-incl-12">IGST 12% (Incl.)</option>
+                    <option value="inter-incl-28">IGST 28% (Incl.)</option>
+                  </optgroup>
+                  <option value="challan-no-tax">No Tax (Challan Only)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-700">
+              <span class="font-semibold text-slate-600">Print Copies:</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="c-orig" checked class="rounded text-teal-600" /> Original (Recipient)
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="c-dup" checked class="rounded text-teal-600" /> Duplicate (Transporter)
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="c-trip" class="rounded text-teal-600" /> Triplicate (Supplier)
+              </label>
+            </div>
+          </div>
+
+          <!-- Invoice / Challan Header Fields -->
+          <div class="pb-3 border-b border-slate-200">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">Invoice / Challan Details</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-inv-no">Invoice / Challan No.</label>
+                <input type="text" id="f-inv-no" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg font-semibold" />
+                <div id="dup-no-hint" class="hidden text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded px-2 py-0.5 mt-1">&#9888; Already in Register</div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-date">Dated</label>
+                <input type="date" id="f-date" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-status">Status</label>
+                <select id="f-status" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg">
+                  <option value="Issued">Issued</option>
+                  <option value="Paid">Paid</option>
+                  <option value="Challan Only">Challan Only</option>
+                  <option value="Draft">Draft</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-del-note">Delivery Note</label>
+                <input type="text" id="f-del-note" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-pay-terms">Mode/Terms of Payment</label>
+                <input type="text" id="f-pay-terms" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-del-note-date">Delivery Note Date</label>
+                <input type="text" id="f-del-note-date" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-ref-no">Reference No. &amp; Date</label>
+                <input type="text" id="f-ref-no" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-other-ref">Other References</label>
+                <input type="text" id="f-other-ref" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-order-no">Buyer's Order No.</label>
+                <input type="text" id="f-order-no" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-order-date">Order Dated</label>
+                <input type="text" id="f-order-date" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-disp-doc">Dispatch Doc No.</label>
+                <input type="text" id="f-disp-doc" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-disp-through">Dispatched through</label>
+                <input type="text" id="f-disp-through" placeholder="e.g. GJ-21-XX-1234" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-dest">Destination</label>
+                <input type="text" id="f-dest" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-terms-del">Terms of Delivery</label>
+                <input type="text" id="f-terms-del" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Buyer & Consignee -->
+          <div class="pb-3 border-b border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Buyer &amp; Consignee</h3>
+              <div class="relative w-56 sm:w-64">
+                <input type="text" id="f-client-search" autocomplete="off" placeholder="Search saved client..." class="w-full px-2.5 py-1 text-xs border border-slate-300 rounded-md bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500" />
+                <div id="f-client-dropdown" class="hidden absolute right-0 left-0 mt-1 max-h-56 overflow-y-auto bg-white border border-slate-300 rounded-lg shadow-lg z-20 divide-y divide-slate-100"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-buyer-name">Buyer (Bill to) Name</label>
+                <input type="text" id="f-buyer-name" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-buyer-addr">Buyer Address</label>
+                <textarea id="f-buyer-addr" rows="2" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg"></textarea>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1" for="f-buyer-state">State</label>
+                  <input type="text" id="f-buyer-state" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1" for="f-buyer-code">Code</label>
+                  <input type="text" id="f-buyer-code" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1" for="f-buyer-gstin">GSTIN/UIN</label>
+                  <input type="text" id="f-buyer-gstin" placeholder="Optional" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div class="pt-1">
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="f-same-consignee" checked class="rounded text-teal-600" />
+                  Consignee (Ship to) same as Buyer
+                </label>
+              </div>
+
+              <div id="consignee-fields" class="hidden space-y-2 pt-2 border-t border-dashed border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="relative flex-1 min-w-[180px]">
+                    <input type="text" id="f-cons-client-search" autocomplete="off" placeholder="Search saved client for Ship to..." class="w-full px-2.5 py-1 text-xs border border-slate-300 rounded-md bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500" />
+                    <div id="f-cons-client-dropdown" class="hidden absolute right-0 left-0 mt-1 max-h-56 overflow-y-auto bg-white border border-slate-300 rounded-lg shadow-lg z-20 divide-y divide-slate-100"></div>
+                  </div>
+                  <button type="button" id="btn-save-cons-client" class="px-2.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition shrink-0">+ Save Ship-to Client</button>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1" for="f-cons-name">Consignee (Ship to) Name</label>
+                  <input type="text" id="f-cons-name" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1" for="f-cons-addr">Consignee Address</label>
+                  <textarea id="f-cons-addr" rows="2" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg"></textarea>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1" for="f-cons-state">State</label>
+                    <input type="text" id="f-cons-state" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1" for="f-cons-code">Code</label>
+                    <input type="text" id="f-cons-code" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1" for="f-cons-gstin">GSTIN/UIN</label>
+                    <input type="text" id="f-cons-gstin" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Line Items -->
+          <div class="pb-3 border-b border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Goods / Line Items</h3>
+              <div class="flex items-center gap-2">
+                <select id="f-product-preset" class="px-2 py-1 text-xs border border-slate-300 rounded-md bg-slate-50">
+                  <option value="">+ Quick Add Item</option>
+                </select>
+                <button type="button" id="btn-add-item" class="px-2.5 py-1 rounded-md bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-semibold transition">+ Blank Row</button>
+              </div>
+            </div>
+
+            <div id="items-editor-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Rounding & Totals Summary -->
+          <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <label class="inline-flex items-center gap-2 font-medium text-slate-700 cursor-pointer">
+                <input type="checkbox" id="f-auto-round" checked class="rounded text-teal-600" />
+                Auto Round-Off to Nearest Rupee
+              </label>
+              <span class="font-semibold text-slate-800" id="sum-taxable-lbl">Taxable: ₹0.00</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-600">
+              <span id="sum-tax-lbl">Tax: ₹0.00</span>
+              <span id="sum-round-lbl">Rounding: 0.00</span>
+            </div>
+            <div class="flex items-center justify-between pt-1.5 border-t border-slate-200">
+              <span class="text-sm font-bold text-slate-800">Grand Total</span>
+              <span class="text-base font-bold text-teal-700" id="sum-grand-lbl">₹ 0.00</span>
+            </div>
+          </div>
+
+          <!-- Quick Sheet Actions -->
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" id="btn-copy-tsv" class="flex-1 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition border border-slate-300">Copy Row for Google Sheets</button>
+            <button type="button" id="btn-save-doc-2" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Save &amp; Auto-Sync</button>
+          </div>
+        </div>
+
+        <!-- Right Live A4 Preview Panel -->
+        <div id="editor-preview-pane" class="hidden xl:block xl:col-span-7">
+          <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Live A4 Print Preview (Tally Format)</span>
+            <span class="text-xs text-slate-500">Auto-scaled to fit screen &bull; Exports full A4 PDF</span>
+          </div>
+          <div id="preview-container" class="preview-scroll-wrap print-only-wrap"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW 2: REGISTER & HISTORY -->
+    <section id="view-register" class="view-section hidden no-print">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Invoice &amp; Challan Register</h2>
+            <p class="text-xs text-slate-500">All saved documents stored locally and synced with your Google Sheet</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="reg-search" placeholder="Search party, no., destination..." class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg w-56" />
+            <select id="reg-filter-type" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg">
+              <option value="ALL">All Types</option>
+              <option value="Tax Invoice">Tax Invoice</option>
+              <option value="Invoice-cum-Challan">Invoice-cum-Challan</option>
+              <option value="Delivery Challan">Delivery Challan</option>
+            </select>
+            <button type="button" id="btn-sync-register" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Sync from Sheet</button>
+            <button type="button" id="btn-export-csv" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold transition">Export CSV</button>
+          </div>
+        </div>
+
+        <!-- Mobile Compact List -->
+        <div id="register-mobile-list" class="md:hidden divide-y divide-slate-200"></div>
+
+        <!-- Desktop Concise Table -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+                <th class="py-2 px-3">Doc No. &amp; Date</th>
+                <th class="py-2 px-3">Type</th>
+                <th class="py-2 px-3">Party &amp; Destination</th>
+                <th class="py-2 px-3 text-right">Qty</th>
+                <th class="py-2 px-3 text-right">Total</th>
+                <th class="py-2 px-3">Status</th>
+                <th class="py-2 px-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="register-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CLIENTS & PRODUCTS MASTER -->
+    <section id="view-masters" class="view-section hidden no-print space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Clients Master -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Clients Master</h2>
+              <p class="text-xs text-slate-500">Synced with <code class="bg-slate-100 px-1 rounded">Clients_Master</code> tab</p>
+            </div>
+            <button type="button" id="btn-add-client" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">+ Add Client</button>
+          </div>
+          <div class="mb-3">
+            <input type="text" id="mc-search" placeholder="Search clients by name, address, destination, GSTIN..." class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div id="clients-form-box" class="hidden mb-4 p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="hidden" id="mc-edit-idx" value="-1" />
+              <input type="text" id="mc-name" placeholder="Party Name *" class="col-span-2 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              <input type="text" id="mc-addr" placeholder="Address *" class="col-span-2 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              <input type="text" id="mc-state" value="Gujarat" placeholder="State" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              <input type="text" id="mc-code" value="24" placeholder="State Code" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              <input type="text" id="mc-gstin" placeholder="GSTIN/UIN" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              <input type="text" id="mc-dest" placeholder="Default Destination" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="btn-cancel-client" class="px-3 py-1 text-xs text-slate-600 hover:bg-slate-200 rounded-md">Cancel</button>
+              <button type="button" id="btn-save-client" class="px-3 py-1 text-xs bg-emerald-600 text-white rounded-md font-semibold">Save Client</button>
+            </div>
+          </div>
+          <div id="clients-list" class="divide-y divide-slate-100 text-sm"></div>
+        </div>
+
+        <!-- Items Master -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Items Master</h2>
+              <p class="text-xs text-slate-500">Synced with <code class="bg-slate-100 px-1 rounded">Products_Master</code> tab</p>
+            </div>
+            <button type="button" id="btn-add-product" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">+ Add Item</button>
+          </div>
+          <div id="products-form-box" class="hidden mb-4 p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="hidden" id="mp-edit-idx" value="-1" />
+              <input type="text" id="mp-title" value="CONCRETE PAVER BLOCKS" placeholder="Description Title *" class="col-span-2 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              <textarea id="mp-sub" rows="2" placeholder="Sub-description (optional — leave blank)" class="col-span-2 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg"></textarea>
+              <input type="text" id="mp-hsn" value="6810" placeholder="HSN/SAC" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              <input type="text" id="mp-unit" value="Sq.Ft." placeholder="Unit (Sq.Ft., Pcs, R.Ft.)" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              <input type="number" step="0.01" id="mp-rate" placeholder="Default Rate" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+              <select id="mp-gst" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg">
+                <option value="0">GST 0%</option>
+                <option value="5">GST 5% (2.5% + 2.5%)</option>
+                <option value="12">GST 12% (6% + 6%)</option>
+                <option value="18" selected>GST 18% (9% + 9%)</option>
+                <option value="28">GST 28% (14% + 14%)</option>
+              </select>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="btn-cancel-product" class="px-3 py-1 text-xs text-slate-600 hover:bg-slate-200 rounded-md">Cancel</button>
+              <button type="button" id="btn-save-product" class="px-3 py-1 text-xs bg-emerald-600 text-white rounded-md font-semibold">Save Item</button>
+            </div>
+          </div>
+          <div id="products-list" class="divide-y divide-slate-100 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- Company Settings -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Company &amp; Bank Settings</h2>
+            <p class="text-xs text-slate-500">Printed on every Tax Invoice &amp; Delivery Challan</p>
+          </div>
+          <button type="button" id="btn-save-company" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Update Settings</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Company Name</label>
+            <input type="text" id="cs-name" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Address</label>
+            <input type="text" id="cs-addr" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">MSME Reg No</label>
+            <input type="text" id="cs-msme" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">GSTIN/UIN</label>
+            <input type="text" id="cs-gstin" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">PAN</label>
+            <input type="text" id="cs-pan" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">State &amp; Code</label>
+            <div class="flex gap-2">
+              <input type="text" id="cs-state" class="w-2/3 px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+              <input type="text" id="cs-code" class="w-1/3 px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Email</label>
+            <input type="text" id="cs-email" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Bank A/c Holder</label>
+            <input type="text" id="cs-bank-holder" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Bank Name</label>
+            <input type="text" id="cs-bank-name" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">A/c No.</label>
+            <input type="text" id="cs-bank-ac" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Branch &amp; IFS Code</label>
+            <input type="text" id="cs-bank-ifsc" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Jurisdiction Line</label>
+            <input type="text" id="cs-jurisdiction" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: GOOGLE SHEETS SYNC -->
+    <section id="view-sheets" class="view-section hidden no-print space-y-5">
+      <!-- Sheets Tab Lock Gate -->
+      <div id="sheets-lock-gate" class="max-w-md mx-auto bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-3 text-center">
+        <div class="w-11 h-11 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mx-auto font-bold text-lg">&#128274;</div>
+        <h2 class="text-base font-bold text-slate-900">Google Sheets Settings Locked</h2>
+        <p class="text-xs text-slate-500">Enter your Sync Passcode to view the Web App URL, Apps Script code, and import/export tools.</p>
+        <div class="flex gap-2 pt-1">
+          <input type="password" id="sheets-gate-pin" placeholder="Enter sync passcode" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500" />
+          <button type="button" id="btn-unlock-sheets-tab" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">Unlock</button>
+        </div>
+      </div>
+
+      <div id="sheets-unlocked-content" class="hidden space-y-3">
+        <div class="flex justify-end">
+          <button type="button" id="btn-lock-sheets-tab" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">Lock Settings Tab</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Google Sheets 2-Way Sync</h2>
+              <p class="text-xs text-slate-500">Connect directly to <span class="font-semibold text-slate-700">Invoice &amp; Challan Register</span></p>
+            </div>
+            <a href="https://docs.google.com/spreadsheets/d/1n8b-_UyI4WqCYIbgdQZ-E7dLNon4Gb_VhJzormIHPeU/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Open Google Sheet &nearr;</a>
+          </div>
+
+          <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="gs-webapp-url">Google Apps Script Web App URL</label>
+              <div class="flex flex-wrap gap-2">
+                <input type="url" id="gs-webapp-url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-[220px] px-3 py-1.5 text-sm border border-slate-300 rounded-lg" />
+                <button type="button" id="btn-save-gs-url" class="px-3.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold">Save URL</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="gs-passcode">Sync Passcode (matches SECRET_KEY in Code.gs)</label>
+              <div class="flex flex-wrap gap-2">
+                <input type="password" id="gs-passcode" placeholder="Enter your secret passcode" class="flex-1 min-w-[200px] px-3 py-1.5 text-sm border border-slate-300 rounded-lg" />
+                <button type="button" id="btn-save-gs-key" class="px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">Save &amp; Unlock</button>
+              </div>
+            </div>
+            <p id="gs-status-text" class="text-xs text-slate-500">Not connected yet.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" id="btn-pull-sheets" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold transition">Pull All Data from Google Sheets</button>
+            <button type="button" id="btn-push-all-sheets" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition">Push Current Invoice to Sheet</button>
+          </div>
+
+          <!-- Instant CSV / TSV Fallback -->
+          <div class="pt-3 border-t border-slate-200 space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-800">Zero-Setup CSV / TSV Import &amp; Export</h3>
+            <p class="text-xs text-slate-500">Works immediately without Apps Script: copy a tab-separated row to paste directly into Google Sheets, or import a CSV downloaded from Google Sheets.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-copy-tsv-2" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-semibold text-slate-800">Copy Current Invoice Row (TSV)</button>
+              <button type="button" id="btn-export-csv-2" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-semibold text-slate-800">Download Register CSV</button>
+              <label class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-xs font-semibold text-teal-700 cursor-pointer">
+                Import Register CSV
+                <input type="file" id="csv-import-input" accept=".csv" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Apps Script Code Box -->
+        <div class="lg:col-span-5 bg-zinc-900 text-slate-100 rounded-xl p-5 space-y-3 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">One-Time Google Apps Script Bridge</h3>
+            <button type="button" id="btn-copy-apps-script" class="px-3 py-1 rounded-md bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">Copy Script</button>
+          </div>
+          <ol class="text-xs text-slate-300 space-y-1 list-decimal list-inside">
+            <li>Open your Google Sheet &rarr; <strong>Extensions &rarr; Apps Script</strong>.</li>
+            <li>Paste this code and click <strong>Deploy &rarr; New deployment &rarr; Web app</strong>.</li>
+            <li>Execute as: <strong>Me</strong> &bull; Who has access: <strong>Anyone</strong>.</li>
+            <li>Copy the Web App URL and paste it on the left.</li>
+          </ol>
+          <pre id="apps-script-code" class="text-[11px] leading-relaxed bg-zinc-950 p-3 rounded-lg overflow-x-auto max-h-80 text-emerald-300 border border-zinc-800"></pre>
+        </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'invoice_vi_1n8bUy';
+      const DEFAULT_GS_URL = '';
+
+      const DEFAULT_COMPANY = {
+        unitId: 'UNIT-1',
+        name: 'Company Name',
+        address: 'Company Address',
+        msme: '',
+        gstin: '',
+        pan: '',
+        state: 'Gujarat',
+        code: '24',
+        email: '',
+        bankHolder: '',
+        bankName: '',
+        bankAc: '',
+        bankIfsc: '',
+        jurisdiction: 'SUBJECT TO LOCAL JURISDICTION'
+      };
+
+      const DEFAULT_CLIENTS = [];
+
+      const DEFAULT_PRODUCTS = [];
+
+      const SAMPLE_INVOICE = {
+        id: 'DOC-' + Date.now(),
+        docType: 'Tax Invoice',
+        gstMode: 'intra-excl-18',
+        invNo: '',
+        date: todayLocalISO(),
+        status: 'Issued',
+        deliveryNote: '',
+        paymentTerms: '',
+        refNo: '',
+        otherRef: '',
+        orderNo: '',
+        orderDate: '',
+        dispDocNo: '',
+        delNoteDate: '',
+        dispThrough: '',
+        destination: '',
+        termsOfDelivery: '',
+        buyerName: '',
+        buyerAddr: '',
+        buyerState: 'Gujarat',
+        buyerCode: '24',
+        buyerGstin: '',
+        sameAsBuyer: true,
+        consName: '',
+        consAddr: '',
+        consState: 'Gujarat',
+        consCode: '24',
+        consGstin: '',
+        autoRound: true,
+        items: [
+          {
+            pkgs: '',
+            title: '',
+            sub: '',
+            hsn: '6810',
+            qty: 0,
+            unit: 'Sq.Ft.',
+            rate: 0,
+            gstRate: 18
+          }
+        ]
+      };
+
+      const APPS_SCRIPT_TEMPLATE = `const SHEET_ID = '1n8b-_UyI4WqCYIbgdQZ-E7dLNon4Gb_VhJzormIHPeU';
+const SECRET_KEY = 'Paverblocks@13'; // Password for opening the Web App & syncing
+
+const TAB_HEADERS = {
+  Invoices_Challans: [
+    'Doc_Type', 'Invoice_Challan_No', 'Date', 'Buyer_Name', 'Buyer_Address', 'Buyer_State', 'Buyer_Code', 'Buyer_GSTIN',
+    'Consignee_Name', 'Consignee_Address', 'Consignee_State', 'Consignee_Code', 'Delivery_Note', 'Payment_Terms',
+    'Reference_No_Date', 'Other_References', 'Buyers_Order_No', 'Buyers_Order_Date', 'Dispatch_Doc_No',
+    'Delivery_Note_Date', 'Dispatched_Through', 'Destination', 'Terms_of_Delivery', 'Total_Qty', 'Unit',
+    'Taxable_Value', 'CGST_Amount', 'SGST_Amount', 'IGST_Amount', 'Total_Tax', 'Rounding_Off', 'Grand_Total', 'Status'
+  ],
+  Line_Items: [
+    'Invoice_Challan_No', 'Sl_No', 'No_Kind_Pkgs', 'Description_Title', 'Sub_Description', 'HSN_SAC', 'Quantity', 'Unit', 'Rate', 'Taxable_Amount'
+  ],
+  Clients_Master: [
+    'Client_ID', 'Party_Name', 'Address', 'State_Name', 'State_Code', 'GSTIN_UIN', 'Default_Destination', 'Payment_Terms'
+  ],
+  Items_Master: [
+    'Product_ID', 'Description_Title', 'Default_Sub_Description', 'HSN_SAC', 'Default_Unit', 'Default_Rate', 'GST_Rate_Pct'
+  ],
+  Company_Settings: [
+    'Unit_ID', 'Company_Name', 'Address', 'MSME_Reg_No', 'GSTIN_UIN', 'PAN', 'State_Name', 'State_Code',
+    'Email', 'Bank_Holder', 'Bank_Name', 'Bank_AC_No', 'Bank_Branch_IFSC', 'Jurisdiction'
+  ]
+};
+
+function ensureSheet(ss, name) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    if (TAB_HEADERS[name]) {
+      sheet.appendRow(TAB_HEADERS[name]);
+    }
+  } else if (sheet.getLastRow() === 0 && TAB_HEADERS[name]) {
+    sheet.appendRow(TAB_HEADERS[name]);
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const p = (e && e.parameter) || {};
+  let result;
+  try {
+    if (!SECRET_KEY || p.key !== SECRET_KEY) {
+      result = { ok: false, error: 'Unauthorized: invalid password' };
+    } else if (p.action === 'verify') {
+      result = { ok: true, unlocked: true };
+    } else if (p.write) {
+      result = handleWrite(ss, JSON.parse(p.write));
+    } else {
+      result = buildFullPayload(ss);
+    }
+  } catch (err) {
+    result = { ok: false, error: String(err) };
+  }
+
+  const json = JSON.stringify(result);
+  if (p.callback) {
+    return ContentService.createTextOutput(p.callback + '(' + json + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(json)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  let result;
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    if (!SECRET_KEY || payload.key !== SECRET_KEY) {
+      result = { ok: false, error: 'Unauthorized: invalid password' };
+    } else if (payload.action === 'verify') {
+      result = { ok: true, unlocked: true };
+    } else {
+      result = handleWrite(ss, payload);
+    }
+  } catch (err) {
+    result = { ok: false, error: String(err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(result))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function buildFullPayload(ss) {
+  return {
+    ok: true,
+    data: {
+      invoices: sheetToObjects(ensureSheet(ss, 'Invoices_Challans')),
+      lineItems: sheetToObjects(ensureSheet(ss, 'Line_Items')),
+      clients: sheetToObjects(ensureSheet(ss, 'Clients_Master')),
+      products: sheetToObjects(ss.getSheetByName('Products_Master') || ensureSheet(ss, 'Items_Master')),
+      company: sheetToObjects(ensureSheet(ss, 'Company_Settings'))
+    }
+  };
+}
+
+function handleWrite(ss, payload) {
+  const act = payload.action;
+  const itemMasterSheet = ss.getSheetByName('Products_Master') || ensureSheet(ss, 'Items_Master');
+
+  if (act === 'upsertInvoice' || act === 'saveInvoice') {
+    const invSheet = ensureSheet(ss, 'Invoices_Challans');
+    const itemSheet = ensureSheet(ss, 'Line_Items');
+    const r = payload.invoiceRow;
+    const key = String(payload.matchNo || r[1] || '');
+    const invRows = invSheet.getDataRange().getValues();
+    let foundRow = -1;
+    let totalRow = -1;
+    for (let i = 1; i < invRows.length; i++) {
+      if (String(invRows[i][0]) === 'Total') totalRow = i + 1;
+      if (key && String(invRows[i][1]) === key) foundRow = i + 1;
+    }
+    if (foundRow > 0) {
+      invSheet.getRange(foundRow, 3).setNumberFormat('@');
+      invSheet.getRange(foundRow, 1, 1, r.length).setValues([r]);
+    } else if (totalRow > 0) {
+      invSheet.insertRowBefore(totalRow);
+      invSheet.getRange(totalRow, 3).setNumberFormat('@');
+      invSheet.getRange(totalRow, 1, 1, r.length).setValues([r]);
+      refreshTotalsRow(invSheet, totalRow + 1);
+    } else {
+      invSheet.appendRow(r);
+      invSheet.getRange(invSheet.getLastRow(), 3).setNumberFormat('@').setValue(String(r[2] || ''));
+    }
+    deleteRowsByCol(itemSheet, 0, key);
+    if (r[1] !== key) deleteRowsByCol(itemSheet, 0, String(r[1]));
+    (payload.itemRows || []).forEach(ir => itemSheet.appendRow(ir));
+  } else if (act === 'deleteInvoice') {
+    const key = String(payload.invNo || '');
+    const invSheet = ensureSheet(ss, 'Invoices_Challans');
+    deleteRowsByCol(invSheet, 1, key);
+    const last = invSheet.getLastRow();
+    if (last >= 2 && String(invSheet.getRange(last, 1).getValue()) === 'Total') {
+      refreshTotalsRow(invSheet, last);
+    }
+    deleteRowsByCol(ensureSheet(ss, 'Line_Items'), 0, key);
+  } else if (act === 'upsertClient' || act === 'saveClient') {
+    upsertByCol(ensureSheet(ss, 'Clients_Master'), 0, String(payload.row[0]), payload.row);
+  } else if (act === 'deleteClient') {
+    deleteRowsByCol(ensureSheet(ss, 'Clients_Master'), 0, String(payload.id || ''));
+  } else if (act === 'upsertProduct' || act === 'saveProduct' || act === 'upsertItem') {
+    upsertByCol(itemMasterSheet, 0, String(payload.row[0]), payload.row);
+  } else if (act === 'deleteProduct' || act === 'deleteItem') {
+    deleteRowsByCol(itemMasterSheet, 0, String(payload.id || ''));
+  } else if (act === 'upsertCompany') {
+    upsertByCol(ensureSheet(ss, 'Company_Settings'), 0, String(payload.row[0]), payload.row);
+  }
+  return { ok: true };
+}
+
+function upsertByCol(sheet, colIdx, key, rowVals) {
+  if (!sheet) return;
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][colIdx]) === key) {
+      sheet.getRange(i + 1, 1, 1, rowVals.length).setValues([rowVals]);
+      return;
+    }
+  }
+  sheet.appendRow(rowVals);
+}
+
+function deleteRowsByCol(sheet, colIdx, key) {
+  if (!sheet || !key) return;
+  const rows = sheet.getDataRange().getValues();
+  for (let i = rows.length - 1; i >= 1; i--) {
+    if (String(rows[i][colIdx]) === key && String(rows[i][0]) !== 'Total') {
+      sheet.deleteRow(i + 1);
+    }
+  }
+}
+
+function refreshTotalsRow(sheet, totalRowNum) {
+  const endRow = totalRowNum - 1;
+  if (endRow < 2) return;
+  const cols = { X: 24, Z: 26, AA: 27, AB: 28, AC: 29, AD: 30, AE: 31, AF: 32 };
+  Object.keys(cols).forEach(col => {
+    sheet.getRange(totalRowNum, cols[col]).setFormula('=SUM(' + col + '2:' + col + endRow + ')');
+  });
+}
+
+function sheetToObjects(sheet) {
+  if (!sheet) return [];
+  const tz = 'Asia/Kolkata';
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length < 2) return [];
+  const headers = rows[0];
+  return rows.slice(1).filter(r => r[0] && r[0] !== 'Total').map(r => {
+    const obj = {};
+    headers.forEach((h, i) => {
+      const v = r[i];
+      obj[h] = (v instanceof Date) ? Utilities.formatDate(v, tz, 'yyyy-MM-dd') : v;
+    });
+    return obj;
+  });
+}
+`;
+
+      let state = {
+        company: Object.assign({}, DEFAULT_COMPANY),
+        clients: DEFAULT_CLIENTS.slice(),
+        products: DEFAULT_PRODUCTS.slice(),
+        register: [],
+        current: JSON.parse(JSON.stringify(SAMPLE_INVOICE)),
+        gsUrl: DEFAULT_GS_URL,
+        gsKey: ''
+      };
+
+      function loadState() {
+        let raw = null;
+        try {
+          raw = localStorage.getItem(STORAGE_KEY);
+        } catch (err) {}
+        if (!raw && window.name && window.name.startsWith('VI_STATE:')) {
+          raw = window.name.slice('VI_STATE:'.length);
+        }
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed.company) state.company = Object.assign({}, DEFAULT_COMPANY, parsed.company);
+            if (Array.isArray(parsed.clients)) state.clients = parsed.clients;
+            if (Array.isArray(parsed.products)) state.products = parsed.products;
+            if (Array.isArray(parsed.register) && parsed.register.length) state.register = parsed.register;
+            if (parsed.current) state.current = parsed.current;
+            if (typeof parsed.gsUrl === 'string' && parsed.gsUrl.trim()) {
+              state.gsUrl = parsed.gsUrl.trim();
+            }
+            if (typeof parsed.gsKey === 'string') {
+              state.gsKey = parsed.gsKey;
+            }
+          } catch (err) {}
+        }
+        if (!state.gsUrl && DEFAULT_GS_URL) state.gsUrl = DEFAULT_GS_URL;
+      }
+
+      function persistState() {
+        const serialized = JSON.stringify(state);
+        try {
+          localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (err) {}
+        try {
+          window.name = 'VI_STATE:' + serialized;
+        } catch (err) {}
+      }
+
+      function showToast(msg, isError) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'no-print fixed bottom-5 right-5 z-50 max-w-sm text-sm px-4 py-3 rounded-xl shadow-xl border flex items-center gap-2.5 ' +
+          (isError ? 'bg-red-900 text-red-50 border-red-700' : 'bg-zinc-900 text-white border-zinc-700');
+        el.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.add('hidden'), 3400);
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fmtNum(n, dec = 2) {
+        const num = Number(n) || 0;
+        return num.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      }
+
+      function todayLocalISO() {
+        const dt = new Date();
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Kolkata',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(dt);
+      }
+
+      function parseSheetDate(val) {
+        if (!val) return '';
+        const str = String(val).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+        if (str.includes('T')) {
+          const dt = new Date(str);
+          if (!isNaN(dt.getTime())) {
+            return new Intl.DateTimeFormat('en-CA', {
+              timeZone: 'Asia/Kolkata',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit'
+            }).format(dt);
+          }
+        }
+        return str.slice(0, 10);
+      }
+
+      function fmtTallyDate(isoDate) {
+        if (!isoDate) return '';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const d = parseInt(parts[2], 10);
+        const m = months[parseInt(parts[1], 10) - 1] || parts[1];
+        const y = parts[0].slice(-2);
+        return d + '-' + m + '-' + y;
+      }
+
+      function numberToWordsIndian(num) {
+        const val = Math.round((Number(num) || 0) * 100) / 100;
+        const whole = Math.floor(val);
+        const paise = Math.round((val - whole) * 100);
+
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+          'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+        function twoDigits(n) {
+          if (n === 0) return '';
+          if (n < 20) return ones[n];
+          return tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '');
+        }
+
+        function convertWhole(n) {
+          if (n === 0) return 'Zero';
+          let out = '';
+          const crore = Math.floor(n / 10000000); n %= 10000000;
+          const lakh = Math.floor(n / 100000); n %= 100000;
+          const thousand = Math.floor(n / 1000); n %= 1000;
+          const hundred = Math.floor(n / 100); n %= 100;
+          if (crore) out += convertWhole(crore) + ' Crore ';
+          if (lakh) out += twoDigits(lakh) + ' Lakh ';
+          if (thousand) out += twoDigits(thousand) + ' Thousand ';
+          if (hundred) out += ones[hundred] + ' Hundred ';
+          if (n) out += twoDigits(n);
+          return out.trim();
+        }
+
+        let res = 'INR ' + convertWhole(whole);
+        if (paise > 0) {
+          res += ' and ' + twoDigits(paise) + ' paise';
+        }
+        return res + ' Only';
+      }
+
+      function computeTotals(doc) {
+        const mode = doc.gstMode || 'intra-excl-18';
+        const isNoTax = mode === 'challan-no-tax';
+        const isIncl = mode.includes('-incl');
+        const isInter = mode.startsWith('inter-');
+        const slabMatch = mode.match(/-(\d+)$/);
+        const modeSlabPct = slabMatch ? Number(slabMatch[1]) : 18;
+
+        let totalQty = 0;
+        let primaryUnit = '';
+        let taxableTotal = 0;
+        let cgstTotal = 0;
+        let sgstTotal = 0;
+        let igstTotal = 0;
+        const hsnMap = {};
+
+        const computedItems = (doc.items || []).map((item, idx) => {
+          const qty = Number(item.qty) || 0;
+          const rateInput = Number(item.rate) || 0;
+          const gstPct = isNoTax ? 0 : (slabMatch ? modeSlabPct : (item.gstRate != null ? Number(item.gstRate) : 18));
+          totalQty += qty;
+          if (!primaryUnit && item.unit) primaryUnit = item.unit;
+
+          let taxableAmt = 0;
+          let displayRate = rateInput;
+          if (item.manualAmount != null && item.manualAmount !== '' && !isNaN(Number(item.manualAmount))) {
+            taxableAmt = Number(item.manualAmount);
+            displayRate = item.displayRate != null ? Number(item.displayRate) : (qty > 0 ? taxableAmt / qty : rateInput);
+          } else if (isIncl && gstPct > 0) {
+            const gross = qty * rateInput;
+            taxableAmt = Math.round((gross / (1 + gstPct / 100)) * 100) / 100;
+            displayRate = Math.round((rateInput / (1 + gstPct / 100)) * 100) / 100;
+          } else {
+            taxableAmt = Math.round((qty * rateInput) * 100) / 100;
+            displayRate = rateInput;
+          }
+
+          taxableTotal += taxableAmt;
+          let cgst = 0, sgst = 0, igst = 0;
+          if (!isNoTax) {
+            if (isInter) {
+              igst = Math.round((taxableAmt * gstPct / 100) * 100) / 100;
+              igstTotal += igst;
+            } else {
+              cgst = Math.round((taxableAmt * (gstPct / 2) / 100) * 100) / 100;
+              sgst = Math.round((taxableAmt * (gstPct / 2) / 100) * 100) / 100;
+              cgstTotal += cgst;
+              sgstTotal += sgst;
+            }
+          }
+
+          const hsnKey = (item.hsn || '6810').trim() || '6810';
+          if (!hsnMap[hsnKey]) {
+            hsnMap[hsnKey] = { hsn: hsnKey, taxable: 0, cgstRate: gstPct / 2, cgstAmt: 0, sgstRate: gstPct / 2, sgstAmt: 0, igstRate: gstPct, igstAmt: 0, totalTax: 0 };
+          }
+          hsnMap[hsnKey].taxable += taxableAmt;
+          hsnMap[hsnKey].cgstAmt += cgst;
+          hsnMap[hsnKey].sgstAmt += sgst;
+          hsnMap[hsnKey].igstAmt += igst;
+          hsnMap[hsnKey].totalTax += (cgst + sgst + igst);
+
+          return {
+            slNo: idx + 1,
+            pkgs: item.pkgs || '',
+            title: item.title || '',
+            sub: item.sub || '',
+            hsn: hsnKey,
+            qty,
+            unit: item.unit || 'Sq.Ft.',
+            displayRate,
+            taxableAmt
+          };
+        });
+
+        taxableTotal = Math.round(taxableTotal * 100) / 100;
+        cgstTotal = Math.round(cgstTotal * 100) / 100;
+        sgstTotal = Math.round(sgstTotal * 100) / 100;
+        igstTotal = Math.round(igstTotal * 100) / 100;
+        const totalTax = Math.round((cgstTotal + sgstTotal + igstTotal) * 100) / 100;
+        const rawGrand = taxableTotal + totalTax;
+        let roundingOff = 0;
+        let grandTotal = rawGrand;
+        if (doc.autoRound) {
+          grandTotal = Math.round(rawGrand);
+          roundingOff = Math.round((grandTotal - rawGrand) * 100) / 100;
+        } else {
+          grandTotal = Math.round(rawGrand * 100) / 100;
+        }
+
+        return {
+          isNoTax,
+          isInter,
+          totalQty,
+          primaryUnit: primaryUnit || 'Sq.Ft.',
+          taxableTotal,
+          cgstTotal,
+          sgstTotal,
+          igstTotal,
+          totalTax,
+          roundingOff,
+          grandTotal,
+          computedItems,
+          hsnRows: Object.values(hsnMap)
+        };
+      }
+
+      function renderSheetCopy(doc, totals, copyLabel) {
+        const co = state.company;
+        const consName = doc.sameAsBuyer ? doc.buyerName : doc.consName;
+        const consAddr = doc.sameAsBuyer ? doc.buyerAddr : doc.consAddr;
+        const consState = doc.sameAsBuyer ? doc.buyerState : doc.consState;
+        const consCode = doc.sameAsBuyer ? doc.buyerCode : doc.consCode;
+        const consGstin = doc.sameAsBuyer ? doc.buyerGstin : doc.consGstin;
+
+        const isChallan = doc.docType === 'Delivery Challan';
+        const hideChallanPrice = isChallan && totals.computedItems.every(it => !(Number(it.displayRate) > 0) && !(Number(it.taxableAmt) > 0));
+        const docNoLabel = isChallan ? 'Challan No.' : (doc.docType === 'Invoice-cum-Challan' ? 'Invoice / Challan No.' : 'Invoice No.');
+        const footerTitle = isChallan ? 'This is a Computer Generated Delivery Challan' : 'This is a Computer Generated Invoice';
+
+        const itemRowsHtml = totals.computedItems.map(it => {
+          const subLines = (it.sub || '').split('\n').filter(Boolean).map(l => `<div><i>${esc(l)}</i></div>`).join('');
+          return `
+            <tr class="tally-items-body">
+              <td style="text-align:center;">${it.slNo}</td>
+              <td style="text-align:center;">${esc(it.pkgs)}</td>
+              <td>
+                <div style="font-weight:700;">${esc(it.title)}</div>
+                ${subLines}
+              </td>
+              <td style="text-align:center;">${esc(it.hsn)}</td>
+              <td style="text-align:right;font-weight:700;">${fmtNum(it.qty)} ${esc(it.unit)}</td>
+              ${hideChallanPrice ? '' : `<td style="text-align:right;">${fmtNum(it.displayRate)}</td>
+              <td style="text-align:center;">${esc(it.unit)}</td>
+              <td style="text-align:right;font-weight:700;">${fmtNum(it.taxableAmt)}</td>`}
+            </tr>
+          `;
+        }).join('');
+
+        let taxLinesHtml = '';
+        if (!totals.isNoTax && !hideChallanPrice) {
+          if (totals.isInter) {
+            taxLinesHtml += `
+              <tr>
+                <td></td><td></td>
+                <td style="text-align:right;font-weight:700;font-style:italic;">IGST</td>
+                <td></td><td></td><td></td><td></td>
+                <td style="text-align:right;font-weight:700;">${fmtNum(totals.igstTotal)}</td>
+              </tr>`;
+          } else {
+            taxLinesHtml += `
+              <tr>
+                <td></td><td></td>
+                <td style="text-align:right;font-weight:700;font-style:italic;">CGST</td>
+                <td></td><td></td><td></td><td></td>
+                <td style="text-align:right;font-weight:700;">${fmtNum(totals.cgstTotal)}</td>
+              </tr>
+              <tr>
+                <td></td><td></td>
+                <td style="text-align:right;font-weight:700;font-style:italic;">SGST</td>
+                <td></td><td></td><td></td><td></td>
+                <td style="text-align:right;font-weight:700;">${fmtNum(totals.sgstTotal)}</td>
+              </tr>`;
+          }
+        }
+        if (!hideChallanPrice && doc.autoRound && totals.roundingOff !== 0) {
+          const signStr = totals.roundingOff < 0 ? '-' + fmtNum(Math.abs(totals.roundingOff)) : fmtNum(totals.roundingOff);
+          taxLinesHtml += `
+            <tr>
+              <td></td><td></td>
+              <td style="text-align:right;font-weight:700;font-style:italic;">ROUNDING OFF</td>
+              <td></td><td></td><td></td><td></td>
+              <td style="text-align:right;font-weight:700;">${signStr}</td>
+            </tr>`;
+        }
+
+        const hsnTableHtml = (totals.isNoTax || hideChallanPrice) ? '' : `
+          <table class="tally-hsn-table">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:28%;text-align:center;font-weight:400;">HSN/SAC</th>
+                <th rowspan="2" style="width:14%;text-align:center;font-weight:400;">Taxable<br>Value</th>
+                ${totals.isInter
+                  ? `<th colspan="2" style="text-align:center;font-weight:400;">Integrated Tax (IGST)</th>`
+                  : `<th colspan="2" style="text-align:center;font-weight:400;">CGST</th>
+                     <th colspan="2" style="text-align:center;font-weight:400;">SGST/UTGST</th>`
+                }
+                <th rowspan="2" style="width:14%;text-align:center;font-weight:400;">Total<br>Tax Amount</th>
+              </tr>
+              <tr>
+                ${totals.isInter
+                  ? `<th style="text-align:center;font-weight:400;">Rate</th><th style="text-align:center;font-weight:400;">Amount</th>`
+                  : `<th style="text-align:center;font-weight:400;">Rate</th><th style="text-align:center;font-weight:400;">Amount</th>
+                     <th style="text-align:center;font-weight:400;">Rate</th><th style="text-align:center;font-weight:400;">Amount</th>`
+                }
+              </tr>
+            </thead>
+            <tbody>
+              ${totals.hsnRows.map(h => `
+                <tr>
+                  <td>${esc(h.hsn)}</td>
+                  <td style="text-align:right;">${fmtNum(h.taxable)}</td>
+                  ${totals.isInter
+                    ? `<td style="text-align:right;">${h.igstRate}%</td><td style="text-align:right;">${fmtNum(h.igstAmt)}</td>`
+                    : `<td style="text-align:right;">${h.cgstRate}%</td><td style="text-align:right;">${fmtNum(h.cgstAmt)}</td>
+                       <td style="text-align:right;">${h.sgstRate}%</td><td style="text-align:right;">${fmtNum(h.sgstAmt)}</td>`
+                  }
+                  <td style="text-align:right;">${fmtNum(h.totalTax)}</td>
+                </tr>
+              `).join('')}
+              <tr style="font-weight:700;">
+                <td style="text-align:right;">Total</td>
+                <td style="text-align:right;">${fmtNum(totals.taxableTotal)}</td>
+                ${totals.isInter
+                  ? `<td></td><td style="text-align:right;">${fmtNum(totals.igstTotal)}</td>`
+                  : `<td></td><td style="text-align:right;">${fmtNum(totals.cgstTotal)}</td>
+                     <td></td><td style="text-align:right;">${fmtNum(totals.sgstTotal)}</td>`
+                }
+                <td style="text-align:right;">${fmtNum(totals.totalTax)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="padding:4px 6px;">
+            <span>Tax Amount (in words) : </span>
+            <strong>${esc(numberToWordsIndian(totals.totalTax))}</strong>
+          </div>
+        `;
+
+        return `
+          <div class="tally-sheet">
+            <div class="tally-top-bar">
+              <div></div>
+              <div class="tally-top-title">${esc(doc.docType)}</div>
+              <div class="tally-copy-label">(${esc(copyLabel)})</div>
+            </div>
+
+            <div class="tally-box">
+              <!-- Top Header Grid -->
+              <div class="tally-header-grid">
+                <div class="tally-header-left">
+                  <div class="tally-party-block">
+                    <div style="font-weight:700;font-size:11px;">${esc(co.name)}</div>
+                    <div>${esc(co.address).replace(/\n/g, '<br>')}</div>
+                    <div>MSME REG NO ${esc(co.msme)}</div>
+                    <div>GSTIN/UIN: ${esc(co.gstin)}</div>
+                    <div>State Name &nbsp;: ${esc(co.state)}, Code : ${esc(co.code)}</div>
+                    <div>E-Mail : ${esc(co.email)}</div>
+                  </div>
+                  <div class="tally-party-block">
+                    <div class="tally-label">Consignee (Ship to)</div>
+                    <div style="font-weight:700;">${esc(consName)}</div>
+                    <div>${esc(consAddr).replace(/\n/g, '<br>')}</div>
+                    ${consGstin ? `<div>GSTIN/UIN : ${esc(consGstin)}</div>` : ''}
+                    <div>State Name &nbsp;&nbsp;&nbsp;: ${esc(consState)}, Code : ${esc(consCode)}</div>
+                  </div>
+                  <div class="tally-party-block">
+                    <div class="tally-label">Buyer (Bill to)</div>
+                    <div style="font-weight:700;">${esc(doc.buyerName)}</div>
+                    <div>${esc(doc.buyerAddr).replace(/\n/g, '<br>')}</div>
+                    ${doc.buyerGstin ? `<div>GSTIN/UIN : ${esc(doc.buyerGstin)}</div>` : ''}
+                    <div>State Name &nbsp;&nbsp;&nbsp;: ${esc(doc.buyerState)}, Code : ${esc(doc.buyerCode)}</div>
+                  </div>
+                </div>
+
+                <div class="tally-header-right">
+                  <div class="tally-meta-row">
+                    <div class="tally-meta-cell">
+                      <div class="tally-label">${docNoLabel}</div>
+                      <div class="tally-val">${esc(doc.invNo)}</div>
+                    </div>
+                    <div class="tally-meta-cell">
+                      <div class="tally-label">Dated</div>
+                      <div class="tally-val">${esc(fmtTallyDate(doc.date))}</div>
+                    </div>
+                  </div>
+                  <div class="tally-meta-row">
+                    <div class="tally-meta-cell">
+                      <div class="tally-label">Delivery Note</div>
+                      <div class="tally-val">${esc(doc.deliveryNote)}</div>
+                    </div>
+                    <div class="tally-meta-cell">
+                      <div class="tally-label">Mode/Terms of Payment</div>
+                      <div class="tally-val">${esc(doc.paymentTerms)}</div>
+                    </div>
+                  </div>
+                  <div class="tally-meta-row">
+                    <div class="tally-meta-cell">
+                      <div class="tally-label">Reference No. &amp; Date.</div>
+                      <div class="tally-val">${esc(doc.refNo)}</div>
+                    </div>
+                    <div class="tally-meta-cell">
+                      <div class="tally-label">Other References</div>
+                      <div class="tally-val">${esc(doc.otherRef)}</div>
+                    </div>
+                  </div>
+                  <div class="tally-meta-row">
+                    <div class="tally-meta-cell">
+                      <div class="tally-label">Buyer's Order No.</div>
+                      <div class="tally-val">${esc(doc.orderNo)}</div>
+                    </div>
+                    <div class="tally-meta-cell">
+                      <div class="tally-label">Dated</div>
+                      <div class="tally-val">${esc(doc.orderDate)}</div>
+                    </div>
+                  </div>
+                  <div class="tally-meta-row">
+                    <div class="tally-meta-cell">
+                      <div class="tally-label">Dispatch Doc No.</div>
+                      <div class="tally-val">${esc(doc.dispDocNo)}</div>
+                    </div>
+                    <div class="tally-meta-cell">
+                      <div class="tally-label">Delivery Note Date</div>
+                      <div class="tally-val">${esc(doc.delNoteDate)}</div>
+                    </div>
+                  </div>
+                  <div class="tally-meta-row">
+                    <div class="tally-meta-cell">
+                      <div class="tally-label">Dispatched through</div>
+                      <div class="tally-val">${esc(doc.dispThrough)}</div>
+                    </div>
+                    <div class="tally-meta-cell">
+                      <div class="tally-label">Destination</div>
+                      <div class="tally-val">${esc(doc.destination)}</div>
+                    </div>
+                  </div>
+                  <div class="tally-meta-row">
+                    <div class="tally-meta-cell full">
+                      <div class="tally-label">Terms of Delivery</div>
+                      <div class="tally-val">${esc(doc.termsOfDelivery)}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Line Items Table -->
+              <div class="tally-items-wrap">
+              <table class="tally-items-table">
+                <thead>
+                  <tr>
+                    <th style="width:${hideChallanPrice ? '5%' : '4%'};">Sl<br>No.</th>
+                    <th style="width:${hideChallanPrice ? '11%' : '9%'};">No. &amp; Kind<br>of Pkgs.</th>
+                    <th style="width:${hideChallanPrice ? '58%' : '40%'};">Description of Goods</th>
+                    <th style="width:${hideChallanPrice ? '10%' : '8%'};">HSN/SAC</th>
+                    <th style="width:${hideChallanPrice ? '16%' : '12%'};">Quantity</th>
+                    ${hideChallanPrice ? '' : `<th style="width:8%;">Rate</th>
+                    <th style="width:5%;">per</th>
+                    <th style="width:14%;">Amount</th>`}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${itemRowsHtml}
+                  ${taxLinesHtml}
+                  <tr class="tally-filler-row">
+                    <td></td><td></td><td></td><td></td><td></td>${hideChallanPrice ? '' : '<td></td><td></td><td></td>'}
+                  </tr>
+                  <tr class="tally-total-row">
+                    <td></td><td></td>
+                    <td style="text-align:right;">Total</td>
+                    <td></td>
+                    <td style="text-align:right;font-weight:700;">${fmtNum(totals.totalQty)} ${esc(totals.primaryUnit)}</td>
+                    ${hideChallanPrice ? '' : `<td></td><td></td>
+                    <td style="text-align:right;font-weight:700;font-size:11.5px;">₹ ${fmtNum(totals.grandTotal)}</td>`}
+                  </tr>
+                </tbody>
+              </table>
+              </div>
+
+              ${hideChallanPrice ? '' : `<!-- Amount in words -->
+              <div class="tally-words-bar">
+                <div style="display:flex;justify-content:space-between;">
+                  <span class="tally-label">Amount Chargeable (in words)</span>
+                  <span style="font-style:italic;font-size:9.5px;">E. &amp; O.E</span>
+                </div>
+                <div style="font-weight:700;font-size:11px;margin-top:2px;">${esc(numberToWordsIndian(totals.grandTotal))}</div>
+              </div>`}
+
+              <!-- HSN Tax Summary -->
+              ${hsnTableHtml}
+
+              <!-- Footer: PAN, Bank, Declaration, Signature -->
+              <div class="tally-footer-section">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                  <div style="width:48%;padding-top:14px;">
+                    <div style="margin-bottom:8px;">
+                      <span>Company's PAN &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: </span>
+                      <strong>${esc(co.pan)}</strong>
+                    </div>
+                    <div style="text-decoration:underline;font-size:10px;margin-bottom:2px;">Declaration</div>
+                    <div style="font-size:9.8px;line-height:1.3;">
+                      We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.
+                    </div>
+                  </div>
+                  <div style="width:50%;">
+                    <div style="margin-bottom:4px;">
+                      <div style="font-size:10px;">Company's Bank Details</div>
+                      <table style="width:100%;font-size:10px;border-collapse:collapse;">
+                        <tr><td style="width:40%;">A/c Holder's Name</td><td>: <strong>${esc(co.bankHolder)}</strong></td></tr>
+                        <tr><td>Bank Name</td><td>: <strong>${esc(co.bankName)}</strong></td></tr>
+                        <tr><td>A/c No.</td><td>: <strong>${esc(co.bankAc)}</strong></td></tr>
+                        <tr><td>Branch &amp; IFS Code</td><td>: <strong>${esc(co.bankIfsc)}</strong></td></tr>
+                      </table>
+                    </div>
+                    <div class="tally-sign-box">
+                      <div style="font-weight:700;">for ${esc(co.name)}</div>
+                      <div style="font-size:10px;">Authorised Signatory</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tally-bottom-note">
+              <div>${esc(co.jurisdiction)}</div>
+              <div>${footerTitle}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPreview() {
+        const doc = state.current;
+        const totals = computeTotals(doc);
+        document.getElementById('sum-taxable-lbl').textContent = 'Taxable: ₹' + fmtNum(totals.taxableTotal);
+        document.getElementById('sum-tax-lbl').textContent = totals.isNoTax
+          ? 'Tax: ₹0.00 (Challan)'
+          : (totals.isInter ? 'IGST: ₹' + fmtNum(totals.igstTotal) : 'CGST+SGST: ₹' + fmtNum(totals.totalTax));
+        document.getElementById('sum-round-lbl').textContent = 'Rounding: ' + (totals.roundingOff >= 0 ? '+' : '') + fmtNum(totals.roundingOff);
+        document.getElementById('sum-grand-lbl').textContent = '₹ ' + fmtNum(totals.grandTotal);
+
+        const copies = [];
+        if (document.getElementById('c-orig').checked) copies.push('ORIGINAL FOR RECIPIENT');
+        if (document.getElementById('c-dup').checked) copies.push('DUPLICATE FOR TRANSPORTER');
+        if (document.getElementById('c-trip').checked) copies.push('TRIPLICATE FOR SUPPLIER');
+        if (copies.length === 0) copies.push('ORIGINAL FOR RECIPIENT');
+
+        document.getElementById('preview-container').innerHTML = copies.map(c => `<div class="tally-scale-frame">${renderSheetCopy(doc, totals, c)}</div>`).join('');
+        scalePreviewSheets();
+        updateDupHint();
+      }
+
+      function scalePreviewSheets() {
+        const container = document.getElementById('preview-container');
+        if (!container || container.classList.contains('pdf-capturing')) return;
+        const pad = window.innerWidth < 640 ? 20 : 32;
+        const rawW = container.clientWidth || Math.min(window.innerWidth - 24, 794);
+        const availW = Math.max(240, rawW - pad);
+        const frames = container.querySelectorAll('.tally-scale-frame');
+        frames.forEach(frame => {
+          const sheet = frame.querySelector('.tally-sheet');
+          if (!sheet) return;
+          sheet.style.transform = 'none';
+          const naturalW = sheet.offsetWidth || 794;
+          const naturalH = sheet.offsetHeight || 1123;
+          const scale = Math.min(1, availW / naturalW);
+          sheet.style.transform = scale < 1 ? `scale(${scale})` : 'none';
+          frame.style.width = Math.round(naturalW * scale) + 'px';
+          frame.style.height = Math.round(naturalH * scale) + 'px';
+        });
+      }
+
+      function renderItemsEditor() {
+        const list = document.getElementById('items-editor-list');
+        list.innerHTML = state.current.items.map((it, idx) => `
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2" data-item-idx="${idx}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-600">Item #${idx + 1}</span>
+              ${state.current.items.length > 1 ? `<button type="button" class="btn-remove-item text-xs text-red-600 hover:underline font-medium" data-idx="${idx}">Remove</button>` : ''}
+            </div>
+            <div class="grid grid-cols-12 gap-2">
+              <div class="col-span-8">
+                <label class="block text-[11px] text-slate-500">Goods Title</label>
+                <input type="text" data-field="title" value="${esc(it.title)}" class="item-input w-full px-2 py-1 text-xs font-semibold border border-slate-300 rounded-md" />
+              </div>
+              <div class="col-span-4">
+                <label class="block text-[11px] text-slate-500">No./Kind Pkgs</label>
+                <input type="text" data-field="pkgs" value="${esc(it.pkgs)}" class="item-input w-full px-2 py-1 text-xs border border-slate-300 rounded-md" />
+              </div>
+              <div class="col-span-12">
+                <label class="block text-[11px] text-slate-500">Sub-description / Sizes (one per line)</label>
+                <textarea rows="2" data-field="sub" class="item-input w-full px-2 py-1 text-xs border border-slate-300 rounded-md">${esc(it.sub)}</textarea>
+              </div>
+              <div class="col-span-3">
+                <label class="block text-[11px] text-slate-500">HSN/SAC</label>
+                <input type="text" data-field="hsn" value="${esc(it.hsn)}" class="item-input w-full px-2 py-1 text-xs border border-slate-300 rounded-md" />
+              </div>
+              <div class="col-span-3">
+                <label class="block text-[11px] text-slate-500">Quantity</label>
+                <input type="number" step="0.01" data-field="qty" value="${esc(it.qty)}" class="item-input w-full px-2 py-1 text-xs border border-slate-300 rounded-md" />
+              </div>
+              <div class="col-span-3">
+                <label class="block text-[11px] text-slate-500">Unit</label>
+                <input type="text" data-field="unit" value="${esc(it.unit)}" class="item-input w-full px-2 py-1 text-xs border border-slate-300 rounded-md" />
+              </div>
+              <div class="col-span-3">
+                <label class="block text-[11px] text-slate-500">Rate</label>
+                <input type="number" step="0.01" data-field="rate" value="${esc(it.displayRate != null ? it.displayRate : it.rate)}" class="item-input w-full px-2 py-1 text-xs border border-slate-300 rounded-md" />
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function populateFormFromCurrent() {
+        const d = state.current;
+        document.getElementById('f-doc-type').value = d.docType || 'Tax Invoice';
+        let gm = d.gstMode || 'intra-excl-18';
+        if (gm === 'intra-excl' || gm === 'intra-incl' || gm === 'inter-excl' || gm === 'inter-incl') gm += '-18';
+        d.gstMode = gm;
+        document.getElementById('f-gst-mode').value = gm;
+        document.getElementById('f-inv-no').value = d.invNo || '';
+        document.getElementById('f-date').value = d.date || '';
+        document.getElementById('f-status').value = d.status || 'Issued';
+        document.getElementById('f-del-note').value = d.deliveryNote || '';
+        document.getElementById('f-pay-terms').value = d.paymentTerms || '';
+        document.getElementById('f-ref-no').value = d.refNo || '';
+        document.getElementById('f-other-ref').value = d.otherRef || '';
+        document.getElementById('f-order-no').value = d.orderNo || '';
+        document.getElementById('f-order-date').value = d.orderDate || '';
+        document.getElementById('f-disp-doc').value = d.dispDocNo || '';
+        document.getElementById('f-del-note-date').value = d.delNoteDate || '';
+        document.getElementById('f-disp-through').value = d.dispThrough || '';
+        document.getElementById('f-dest').value = d.destination || '';
+        document.getElementById('f-terms-del').value = d.termsOfDelivery || '';
+        document.getElementById('f-buyer-name').value = d.buyerName || '';
+        document.getElementById('f-buyer-addr').value = d.buyerAddr || '';
+        document.getElementById('f-buyer-state').value = d.buyerState || 'Gujarat';
+        document.getElementById('f-buyer-code').value = d.buyerCode || '24';
+        document.getElementById('f-buyer-gstin').value = d.buyerGstin || '';
+        document.getElementById('f-same-consignee').checked = d.sameAsBuyer !== false;
+        document.getElementById('consignee-fields').classList.toggle('hidden', d.sameAsBuyer !== false);
+        document.getElementById('f-cons-name').value = d.consName || '';
+        document.getElementById('f-cons-addr').value = d.consAddr || '';
+        document.getElementById('f-cons-state').value = d.consState || 'Gujarat';
+        document.getElementById('f-cons-code').value = d.consCode || '24';
+        document.getElementById('f-cons-gstin').value = d.consGstin || '';
+        document.getElementById('f-auto-round').checked = d.autoRound !== false;
+
+        const existingIdx = state.register.findIndex(r => r.id === d.id);
+        document.getElementById('editing-badge').textContent = existingIdx >= 0 ? 'Editing: ' + d.invNo : 'New Entry';
+
+        renderItemsEditor();
+        renderPreview();
+      }
+
+      function renderClientPickerDropdown(query, targetId) {
+        const dd = document.getElementById(targetId || 'f-client-dropdown');
+        if (!dd) return;
+        const q = (query || '').trim().toLowerCase();
+        const matches = state.clients
+          .map((c, i) => ({ c, i }))
+          .filter(({ c }) => !q ||
+            (c.name || '').toLowerCase().includes(q) ||
+            (c.address || '').toLowerCase().includes(q) ||
+            (c.destination || '').toLowerCase().includes(q) ||
+            (c.gstin || '').toLowerCase().includes(q));
+        dd.innerHTML = matches.map(({ c, i }) => `
+          <button type="button" class="client-pick-opt w-full text-left px-3 py-2 hover:bg-teal-50 transition block" data-idx="${i}">
+            <div class="text-xs font-semibold text-slate-800">${esc(c.name)}</div>
+            <div class="text-[11px] text-slate-500 truncate">${esc(c.destination || c.address || '')}${c.gstin ? ' &bull; ' + esc(c.gstin) : ''}</div>
+          </button>
+        `).join('') || '<div class="px-3 py-2 text-xs text-slate-400">No matching clients</div>';
+      }
+
+      function renderClientsMasterList() {
+        const q = (document.getElementById('mc-search').value || '').trim().toLowerCase();
+        const filtered = state.clients
+          .map((c, i) => ({ c, i }))
+          .filter(({ c }) => !q ||
+            (c.name || '').toLowerCase().includes(q) ||
+            (c.address || '').toLowerCase().includes(q) ||
+            (c.destination || '').toLowerCase().includes(q) ||
+            (c.gstin || '').toLowerCase().includes(q));
+
+        document.getElementById('clients-list').innerHTML = filtered.map(({ c, i }) => `
+          <div class="py-2.5 flex items-start justify-between gap-2">
+            <div>
+              <div class="font-semibold text-slate-800">${esc(c.name)}</div>
+              <div class="text-xs text-slate-500">${esc(c.address)} &bull; ${esc(c.state)} (${esc(c.code)}) ${c.destination ? '&bull; Dest: ' + esc(c.destination) : ''} ${c.gstin ? '&bull; GSTIN: ' + esc(c.gstin) : ''}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="btn-use-client text-xs text-teal-600 hover:underline font-medium" data-idx="${i}">Use</button>
+              <button type="button" class="btn-edit-client text-xs text-slate-600 hover:underline font-medium" data-idx="${i}">Edit</button>
+              <button type="button" class="btn-del-client text-xs text-red-600 hover:underline" data-idx="${i}">Delete</button>
+            </div>
+          </div>
+        `).join('') || '<div class="py-4 text-center text-xs text-slate-400">No matching clients found.</div>';
+      }
+
+      function renderDropdownsAndMasters() {
+        renderClientPickerDropdown(document.getElementById('f-client-search').value, 'f-client-dropdown');
+        const csEl = document.getElementById('f-cons-client-search');
+        if (csEl) renderClientPickerDropdown(csEl.value, 'f-cons-client-dropdown');
+
+        const pp = document.getElementById('f-product-preset');
+        pp.innerHTML = '<option value="">+ Quick Add Item</option>' +
+          state.products.map((p, i) => `<option value="${i}">${esc(p.title)}${p.sub ? " - " + esc(p.sub) : ""} (₹${p.rate})</option>`).join('');
+
+        renderClientsMasterList();
+
+        document.getElementById('products-list').innerHTML = state.products.map((p, i) => `
+          <div class="py-2.5 flex items-start justify-between gap-2">
+            <div>
+              <div class="font-semibold text-slate-800">${esc(p.title)}${p.sub ? ' &mdash; <span class="text-teal-700">' + esc(p.sub) + '</span>' : ''}</div>
+              <div class="text-xs text-slate-500">HSN: ${esc(p.hsn)} &bull; Unit: ${esc(p.unit)} &bull; Rate: ₹${fmtNum(p.rate)} &bull; GST: ${p.gst}%</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="btn-edit-product text-xs text-slate-600 hover:underline font-medium" data-idx="${i}">Edit</button>
+              <button type="button" class="btn-del-product text-xs text-red-600 hover:underline" data-idx="${i}">Delete</button>
+            </div>
+          </div>
+        `).join('') || '<div class="py-4 text-center text-xs text-slate-400">No items saved yet.</div>';
+
+        const co = state.company;
+        document.getElementById('cs-name').value = co.name;
+        document.getElementById('cs-addr').value = co.address.replace(/\n/g, ', ');
+        document.getElementById('cs-msme').value = co.msme;
+        document.getElementById('cs-gstin').value = co.gstin;
+        document.getElementById('cs-pan').value = co.pan;
+        document.getElementById('cs-state').value = co.state;
+        document.getElementById('cs-code').value = co.code;
+        document.getElementById('cs-email').value = co.email;
+        document.getElementById('cs-bank-holder').value = co.bankHolder;
+        document.getElementById('cs-bank-name').value = co.bankName;
+        document.getElementById('cs-bank-ac').value = co.bankAc;
+        document.getElementById('cs-bank-ifsc').value = co.bankIfsc;
+        document.getElementById('cs-jurisdiction').value = co.jurisdiction;
+      }
+
+      function renderRegister() {
+        const q = (document.getElementById('reg-search').value || '').toLowerCase();
+        const typeFilter = document.getElementById('reg-filter-type').value;
+
+        const filtered = state.register.filter(r => {
+          if (typeFilter !== 'ALL' && r.docType !== typeFilter) return false;
+          if (!q) return true;
+          return (r.invNo || '').toLowerCase().includes(q) ||
+            (r.buyerName || '').toLowerCase().includes(q) ||
+            (r.destination || '').toLowerCase().includes(q);
+        });
+
+        document.getElementById('reg-count-badge').textContent = state.register.length;
+        const mrb = document.getElementById('mob-reg-count');
+        if (mrb) mrb.textContent = state.register.length;
+
+        document.getElementById('register-mobile-list').innerHTML = filtered.map(r => {
+          const t = computeTotals(r);
+          const shortType = r.docType === 'Delivery Challan' ? 'Challan' : (r.docType === 'Invoice-cum-Challan' ? 'Inv+Challan' : 'Invoice');
+          return `
+            <div class="py-2.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="font-bold text-sm text-slate-900">${esc(r.invNo)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-700">${shortType}</span>
+                  <span class="text-xs text-slate-500">${esc(fmtTallyDate(r.date))}</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="font-bold text-sm text-slate-900">₹${fmtNum(t.grandTotal)}</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-medium ${r.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${esc(r.status || 'Issued')}</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-xs text-slate-600">
+                <span class="truncate font-medium text-slate-800">${esc(r.buyerName)}${r.destination ? ' &bull; ' + esc(r.destination) : ''}</span>
+                <span class="shrink-0">${fmtNum(t.totalQty)} ${esc(t.primaryUnit)}</span>
+              </div>
+              <div class="flex items-center gap-4 pt-0.5">
+                <button type="button" class="btn-reg-load text-xs text-teal-600 font-semibold" data-id="${esc(r.id)}">Open</button>
+                <button type="button" class="btn-reg-dup text-xs text-slate-600" data-id="${esc(r.id)}">Clone</button>
+                <button type="button" class="btn-reg-del text-xs text-red-600" data-id="${esc(r.id)}">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('') || '<div class="py-6 text-center text-xs text-slate-400">No matching records found.</div>';
+
+        document.getElementById('register-tbody').innerHTML = filtered.map(r => {
+          const t = computeTotals(r);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3"><div class="font-semibold text-slate-900">${esc(r.invNo)}</div><div class="text-xs text-slate-500">${esc(fmtTallyDate(r.date))}</div></td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">${esc(r.docType)}</span></td>
+              <td class="py-2 px-3"><div class="font-medium text-slate-800">${esc(r.buyerName)}</div>${r.destination ? `<div class="text-xs text-slate-500">${esc(r.destination)}</div>` : ''}</td>
+              <td class="py-2 px-3 text-right">${fmtNum(t.totalQty)} ${esc(t.primaryUnit)}</td>
+              <td class="py-2 px-3 text-right font-bold text-slate-900">₹${fmtNum(t.grandTotal)}</td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${r.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${esc(r.status || 'Issued')}</span></td>
+              <td class="py-2 px-3 text-right whitespace-nowrap space-x-2">
+                <button type="button" class="btn-reg-load text-xs text-teal-600 hover:underline font-semibold" data-id="${esc(r.id)}">Open</button>
+                <button type="button" class="btn-reg-dup text-xs text-slate-600 hover:underline" data-id="${esc(r.id)}">Clone</button>
+                <button type="button" class="btn-reg-del text-xs text-red-600 hover:underline" data-id="${esc(r.id)}">Delete</button>
+              </td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="7" class="py-8 text-center text-sm text-slate-400">No matching records found.</td></tr>';
+      }
+
+      function setSyncStatus(text, colorClass) {
+        const dot = document.getElementById('sync-dot');
+        const lbl = document.getElementById('header-sync-label');
+        if (dot) dot.className = 'w-2 h-2 rounded-full ' + colorClass;
+        const mdot = document.getElementById('mob-sync-dot');
+        if (mdot) mdot.className = 'w-2.5 h-2.5 rounded-full border border-zinc-900 absolute top-1.5 right-5 ' + colorClass;
+        if (lbl) lbl.textContent = text;
+      }
+
+      let lastPullTs = 0;
+
+      function findDuplicateInRegister(invNo, excludeId) {
+        const clean = (invNo || '').trim().toLowerCase();
+        if (!clean) return null;
+        return state.register.find(r => (r.invNo || '').trim().toLowerCase() === clean && (!excludeId || r.id !== excludeId)) || null;
+      }
+
+      function updateDupHint() {
+        const hint = document.getElementById('dup-no-hint');
+        if (!hint) return;
+        const dup = findDuplicateInRegister(state.current.invNo, state.current.id);
+        hint.classList.toggle('hidden', !dup);
+      }
+
+      function confirmRenameOrNew(oldNo, newNo) {
+        return new Promise((resolve) => {
+          const modal = document.getElementById('rename-new-modal');
+          document.getElementById('rename-new-msg').textContent =
+            `You changed the number from "${oldNo}" to "${newNo}". Do you want to save "${newNo}" as a new entry or replace "${oldNo}"?`;
+          document.getElementById('btn-rn-replace').textContent = `Replace "${oldNo}"`;
+          modal.classList.remove('hidden');
+          const bCancel = document.getElementById('btn-rn-cancel');
+          const bReplace = document.getElementById('btn-rn-replace');
+          const bNew = document.getElementById('btn-rn-new');
+          function finish(choice) {
+            modal.classList.add('hidden');
+            bCancel.removeEventListener('click', onCancel);
+            bReplace.removeEventListener('click', onReplace);
+            bNew.removeEventListener('click', onNew);
+            resolve(choice);
+          }
+          function onCancel() { finish('cancel'); }
+          function onReplace() { finish('replace'); }
+          function onNew() { finish('new'); }
+          bCancel.addEventListener('click', onCancel);
+          bReplace.addEventListener('click', onReplace);
+          bNew.addEventListener('click', onNew);
+        });
+      }
+
+      function confirmDuplicateAction(title, msg, proceedLabel) {
+        return new Promise((resolve) => {
+          const modal = document.getElementById('dup-warn-modal');
+          document.getElementById('dup-warn-title').textContent = title;
+          document.getElementById('dup-warn-msg').textContent = msg;
+          document.getElementById('btn-dup-proceed').textContent = proceedLabel || 'Proceed Anyway';
+          modal.classList.remove('hidden');
+          const btnCancel = document.getElementById('btn-dup-cancel');
+          const btnProceed = document.getElementById('btn-dup-proceed');
+          function finish(ans) {
+            modal.classList.add('hidden');
+            btnCancel.removeEventListener('click', onCancel);
+            btnProceed.removeEventListener('click', onProceed);
+            resolve(ans);
+          }
+          function onCancel() { finish(false); }
+          function onProceed() { finish(true); }
+          btnCancel.addEventListener('click', onCancel);
+          btnProceed.addEventListener('click', onProceed);
+        });
+      }
+
+      async function gsPost(payloadObj, successMsg) {
+        setSyncStatus('Syncing...', 'bg-amber-400 animate-pulse');
+        if (!state.gsUrl) return false;
+        if (state.gsUrl.includes('/dev')) {
+          showToast('Use the deployed /exec Web App URL, not /dev.', true);
+          return false;
+        }
+        if (!state.gsKey) {
+          document.getElementById('passcode-modal').classList.remove('hidden');
+          setSyncStatus('Locked', 'bg-amber-400');
+          showToast('Enter your sync passcode to save to Google Sheets.', true);
+          return false;
+        }
+        const body = JSON.stringify(Object.assign({}, payloadObj, { key: state.gsKey }));
+        const sep = state.gsUrl.includes('?') ? '&' : '?';
+        const writeUrl = state.gsUrl + sep + 'key=' + encodeURIComponent(state.gsKey) + '&write=' + encodeURIComponent(body);
+        try {
+          if (writeUrl.length < 6000) {
+            const res = await jsonpPull(writeUrl);
+            if (!res || !res.ok) {
+              if (res && String(res.error).includes('Unauthorized')) document.getElementById('passcode-modal').classList.remove('hidden');
+              throw new Error((res && res.error) || 'Write rejected by Apps Script');
+            }
+          } else {
+            await fetch(state.gsUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body
+            });
+          }
+          lastPullTs = Date.now();
+          setSyncStatus('Sheets Synced', 'bg-emerald-400');
+          if (successMsg) showToast(successMsg);
+          return true;
+        } catch (err) {
+          setSyncStatus('Sync Error', 'bg-red-400');
+          showToast('Sheet sync failed: ' + err.message, true);
+          return false;
+        }
+      }
+
+      async function saveCurrentToRegister(skipSheetSync, bypassDupWarn) {
+        const d = JSON.parse(JSON.stringify(state.current));
+        if (!d.invNo) {
+          showToast('Please enter an Invoice / Challan No. before saving.', true);
+          return false;
+        }
+        let idx = state.register.findIndex(r => r.id === d.id);
+        if (idx >= 0 && (state.register[idx].invNo || '').trim().toLowerCase() !== d.invNo.trim().toLowerCase()) {
+          const choice = await confirmRenameOrNew(state.register[idx].invNo, d.invNo);
+          if (choice === 'cancel') return false;
+          if (choice === 'new') {
+            d.id = 'DOC-' + Date.now();
+            state.current.id = d.id;
+            idx = -1;
+          }
+        }
+        if (!bypassDupWarn) {
+          const dup = findDuplicateInRegister(d.invNo, d.id);
+          if (dup) {
+            const ok = await confirmDuplicateAction(
+              'Duplicate Invoice / Challan No.',
+              `Number "${d.invNo}" is already saved in the Register (${dup.buyerName || 'Saved record'} on ${fmtTallyDate(dup.date)}). Save anyway?`,
+              'Save Anyway'
+            );
+            if (!ok) return false;
+          }
+        }
+        const matchNo = idx >= 0 ? state.register[idx].invNo : d.invNo;
+        if (idx >= 0) {
+          state.register[idx] = d;
+        } else {
+          state.register.unshift(d);
+        }
+        if (d.buyerName && !state.clients.some(c => c.name.toLowerCase() === d.buyerName.toLowerCase())) {
+          const newClient = {
+            id: 'CL-' + String(state.clients.length + 1).padStart(3, '0'),
+            name: d.buyerName,
+            address: d.buyerAddr,
+            state: d.buyerState,
+            code: d.buyerCode,
+            gstin: d.buyerGstin,
+            destination: d.destination,
+            paymentTerms: d.paymentTerms
+          };
+          state.clients.push(newClient);
+          renderDropdownsAndMasters();
+          if (state.gsUrl && !skipSheetSync) {
+            gsPost({
+              action: 'upsertClient',
+              row: [newClient.id, newClient.name, newClient.address, newClient.state, newClient.code, newClient.gstin, newClient.destination, newClient.paymentTerms]
+            });
+          }
+        }
+        persistState();
+        renderRegister();
+        document.getElementById('editing-badge').textContent = 'Editing: ' + d.invNo;
+        if (state.gsUrl && !skipSheetSync) {
+          const payload = buildSheetPayload(d);
+          gsPost({ action: 'upsertInvoice', matchNo, ...payload }, 'Saved & synced ' + d.invNo + ' to Google Sheets!');
+        } else {
+          showToast('Saved ' + d.docType + ' ' + d.invNo + ' locally.');
+        }
+        return true;
+      }
+
+      function buildSheetPayload(doc) {
+        const t = computeTotals(doc);
+        const consName = doc.sameAsBuyer ? doc.buyerName : doc.consName;
+        const consAddr = doc.sameAsBuyer ? doc.buyerAddr : doc.consAddr;
+        const consState = doc.sameAsBuyer ? doc.buyerState : doc.consState;
+        const consCode = doc.sameAsBuyer ? doc.buyerCode : doc.consCode;
+
+        const invoiceRow = [
+          doc.docType, doc.invNo, doc.date, doc.buyerName, doc.buyerAddr, doc.buyerState, doc.buyerCode, doc.buyerGstin,
+          consName, consAddr, consState, consCode, doc.deliveryNote, doc.paymentTerms, doc.refNo, doc.otherRef,
+          doc.orderNo, doc.orderDate, doc.dispDocNo, doc.delNoteDate, doc.dispThrough, doc.destination, doc.termsOfDelivery,
+          t.totalQty, t.primaryUnit, t.taxableTotal, t.cgstTotal, t.sgstTotal, t.igstTotal, t.totalTax, t.roundingOff, t.grandTotal, doc.status
+        ];
+
+        const itemRows = t.computedItems.map(it => [
+          doc.invNo, it.slNo, it.pkgs, it.title, it.sub.replace(/\n/g, ' | '), it.hsn, it.qty, it.unit, it.displayRate, it.taxableAmt
+        ]);
+
+        return { invoiceRow, itemRows };
+      }
+
+      function copyTextSafe(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Copy failed. Please copy manually.', true);
+        }
+        document.body.removeChild(ta);
+      }
+
+      function exportRegisterCsv() {
+        const headers = ['Doc_Type','Invoice_Challan_No','Date','Buyer_Name','Buyer_Address','Buyer_State','Buyer_Code','Buyer_GSTIN','Destination','Dispatched_Through','Total_Qty','Unit','Taxable_Value','CGST','SGST','IGST','Total_Tax','Rounding_Off','Grand_Total','Status'];
+        const rows = state.register.map(r => {
+          const t = computeTotals(r);
+          return [r.docType, r.invNo, r.date, r.buyerName, r.buyerAddr, r.buyerState, r.buyerCode, r.buyerGstin, r.destination, r.dispThrough, t.totalQty, t.primaryUnit, t.taxableTotal, t.cgstTotal, t.sgstTotal, t.igstTotal, t.totalTax, t.roundingOff, t.grandTotal, r.status];
+        });
+        const csv = [headers, ...rows].map(row => row.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Invoice_Challan_Register.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded CSV register.');
+      }
+
+      async function pushToGoogleSheets() {
+        if (!state.gsUrl) {
+          showToast('Add your Apps Script Web App URL in the Google Sheets tab first.', true);
+          return;
+        }
+        saveCurrentToRegister(false);
+      }
+
+      function jsonpPull(url) {
+        return new Promise((resolve, reject) => {
+          window.__btJsonpSeq = (window.__btJsonpSeq || 0) + 1;
+          const cbName = '__btSheetCb_' + Date.now() + '_' + window.__btJsonpSeq;
+          const sep = url.includes('?') ? '&' : '?';
+          const script = document.createElement('script');
+          const timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('Request timed out'));
+          }, 12000);
+          function cleanup() {
+            clearTimeout(timer);
+            delete window[cbName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+          window[cbName] = (data) => { cleanup(); resolve(data); };
+          script.onerror = () => { cleanup(); reject(new Error('Script load failed (check Anyone access & /exec URL)')); };
+          script.src = url + sep + 'callback=' + cbName;
+          document.head.appendChild(script);
+        });
+      }
+
+      async function pullFromGoogleSheets(silent) {
+        if (!state.gsUrl) {
+          if (!silent) showToast('Please save your Apps Script Web App URL first.', true);
+          return;
+        }
+        if (state.gsUrl.includes('/dev')) {
+          if (!silent) showToast('Use the deployed /exec Web App URL, not the /dev test URL.', true);
+          return;
+        }
+        if (!state.gsKey) {
+          setSyncStatus('Locked', 'bg-amber-400');
+          if (!silent) document.getElementById('passcode-modal').classList.remove('hidden');
+          return;
+        }
+        const sep = state.gsUrl.includes('?') ? '&' : '?';
+        const authUrl = state.gsUrl + sep + 'key=' + encodeURIComponent(state.gsKey);
+        try {
+          let json;
+          try {
+            const res = await fetch(authUrl, { redirect: 'follow' });
+            json = await res.json();
+          } catch (fetchErr) {
+            json = await jsonpPull(authUrl);
+          }
+          if (!json || !json.ok || !json.data) {
+            if (json && String(json.error).includes('Unauthorized')) {
+              setSyncStatus('Locked', 'bg-amber-400');
+              document.getElementById('passcode-modal').classList.remove('hidden');
+              throw new Error('Invalid passcode');
+            }
+            throw new Error((json && json.error) || 'Invalid response');
+          }
+          const { clients, products, invoices, lineItems, company } = json.data;
+          if (Array.isArray(company) && company.length) {
+            const co = company[0];
+            state.company = {
+              unitId: co.Unit_ID || 'BE-NAVSARI',
+              name: co.Company_Name || DEFAULT_COMPANY.name,
+              address: co.Address || DEFAULT_COMPANY.address,
+              msme: co.MSME_Reg_No || DEFAULT_COMPANY.msme,
+              gstin: co.GSTIN_UIN || DEFAULT_COMPANY.gstin,
+              pan: co.PAN || DEFAULT_COMPANY.pan,
+              state: co.State_Name || 'Gujarat',
+              code: String(co.State_Code || '24'),
+              email: co.Email || DEFAULT_COMPANY.email,
+              bankHolder: co.Bank_Holder || DEFAULT_COMPANY.bankHolder,
+              bankName: co.Bank_Name || DEFAULT_COMPANY.bankName,
+              bankAc: String(co.Bank_AC_No || DEFAULT_COMPANY.bankAc),
+              bankIfsc: co.Bank_Branch_IFSC || DEFAULT_COMPANY.bankIfsc,
+              jurisdiction: co.Jurisdiction || DEFAULT_COMPANY.jurisdiction
+            };
+          }
+          if (Array.isArray(clients)) {
+            state.clients = clients.map((c, i) => ({
+              id: c.Client_ID || ('CL-' + (i + 1)),
+              name: c.Party_Name || '',
+              address: c.Address || '',
+              state: c.State_Name || 'Gujarat',
+              code: String(c.State_Code || '24'),
+              gstin: c.GSTIN_UIN || '',
+              destination: c.Default_Destination || '',
+              paymentTerms: c.Payment_Terms || ''
+            }));
+          }
+          if (Array.isArray(products)) {
+            state.products = products.map((p, i) => ({
+              id: p.Product_ID || ('PRD-' + (i + 1)),
+              title: p.Description_Title || 'CONCRETE PAVER BLOCKS',
+              sub: p.Default_Sub_Description || '',
+              hsn: String(p.HSN_SAC || '6810'),
+              unit: p.Default_Unit || 'Sq.Ft.',
+              rate: Number(String(p.Default_Rate || 0).replace(/[^0-9.-]/g, '')) || 0,
+              gst: Number(String(p.GST_Rate_Pct || 18).replace(/[^0-9.-]/g, '')) || 18
+            }));
+          }
+          if (Array.isArray(invoices)) {
+            state.register = invoices.map((inv, idx) => {
+              const no = String(inv.Invoice_Challan_No || '');
+              const items = (lineItems || []).filter(li => String(li.Invoice_Challan_No) === no).map(li => ({
+                pkgs: li.No_Kind_Pkgs || '',
+                title: li.Description_Title || '',
+                sub: String(li.Sub_Description || '').replace(/ \| /g, '\n'),
+                hsn: String(li.HSN_SAC || '6810'),
+                qty: Number(String(li.Quantity || 0).replace(/[^0-9.-]/g, '')) || 0,
+                unit: li.Unit || 'Sq.Ft.',
+                rate: Number(String(li.Rate || 0).replace(/[^0-9.-]/g, '')) || 0,
+                gstRate: 18
+              }));
+              return {
+                id: 'GS-' + no + '-' + idx,
+                docType: inv.Doc_Type || 'Tax Invoice',
+                gstMode: Number(String(inv.IGST_Amount || 0).replace(/[^0-9.-]/g, '')) > 0 ? 'inter-excl' : 'intra-excl',
+                invNo: no,
+                date: parseSheetDate(inv.Date),
+                status: inv.Status || 'Issued',
+                deliveryNote: inv.Delivery_Note || '',
+                paymentTerms: inv.Payment_Terms || '',
+                refNo: inv.Reference_No_Date || '',
+                otherRef: inv.Other_References || '',
+                orderNo: inv.Buyers_Order_No || '',
+                orderDate: inv.Buyers_Order_Date || '',
+                dispDocNo: inv.Dispatch_Doc_No || '',
+                delNoteDate: inv.Delivery_Note_Date || '',
+                dispThrough: inv.Dispatched_Through || '',
+                destination: inv.Destination || '',
+                termsOfDelivery: inv.Terms_of_Delivery || '',
+                buyerName: inv.Buyer_Name || '',
+                buyerAddr: inv.Buyer_Address || '',
+                buyerState: inv.Buyer_State || 'Gujarat',
+                buyerCode: String(inv.Buyer_Code || '24'),
+                buyerGstin: inv.Buyer_GSTIN || '',
+                sameAsBuyer: inv.Buyer_Name === inv.Consignee_Name,
+                consName: inv.Consignee_Name || '',
+                consAddr: inv.Consignee_Address || '',
+                consState: inv.Consignee_State || 'Gujarat',
+                consCode: String(inv.Consignee_Code || '24'),
+                consGstin: '',
+                autoRound: true,
+                items: items.length ? items : [{ pkgs: '', title: 'CONCRETE PAVER BLOCKS', sub: '', hsn: '6810', qty: Number(inv.Total_Qty) || 0, unit: inv.Unit || 'Sq.Ft.', rate: 0, gstRate: 18 }]
+              };
+            });
+          }
+          persistState();
+          renderDropdownsAndMasters();
+          renderRegister();
+          renderPreview();
+          lastPullTs = Date.now();
+          setSyncStatus('Sheets Synced', 'bg-emerald-400');
+          if (!silent) showToast('Synced latest data from Google Sheets!');
+        } catch (err) {
+          setSyncStatus('Sync Error', 'bg-red-400');
+          if (!silent) showToast('Pull failed: ' + err.message, true);
+        }
+      }
+
+      function updateSyncBadge() {
+        const dot = document.getElementById('sync-dot');
+        const txt = document.getElementById('gs-status-text');
+        if (state.gsUrl) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          txt.textContent = 'Connected to Apps Script Web App. Live 2-way sync is active.';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          txt.textContent = 'Not connected yet. Deploy the Apps Script on the right to enable live 2-way sync, or use CSV/TSV copy-paste below.';
+        }
+      }
+
+      function bindEvents() {
+        function switchMainTab(target) {
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const active = b.getAttribute('data-tab') === target;
+            b.className = active
+              ? 'tab-btn px-3 py-1.5 rounded-md text-xs lg:text-sm font-medium transition bg-teal-600 text-white'
+              : 'tab-btn px-3 py-1.5 rounded-md text-xs lg:text-sm font-medium transition text-slate-300 hover:text-white hover:bg-zinc-700';
+          });
+          document.querySelectorAll('.mob-tab-btn').forEach(b => {
+            const active = b.getAttribute('data-tab') === target;
+            b.className = active
+              ? 'mob-tab-btn py-2 px-1 rounded-lg flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-white bg-teal-600 shadow relative'
+              : 'mob-tab-btn py-2 px-1 rounded-lg flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-slate-200 hover:bg-zinc-800 relative';
+          });
+          document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+          document.getElementById('view-' + target).classList.remove('hidden');
+          if (target !== 'sheets') lockSheetsTab();
+          if (target === 'editor') requestAnimationFrame(scalePreviewSheets);
+          if ((target === 'register' || target === 'masters') && state.gsUrl && (Date.now() - lastPullTs > 10000)) {
+            setSyncStatus('Syncing...', 'bg-amber-400 animate-pulse');
+            pullFromGoogleSheets(true);
+          }
+        }
+
+        document.querySelectorAll('.tab-btn, .mob-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchMainTab(btn.getAttribute('data-tab')));
+        });
+
+        const subFormBtn = document.getElementById('subtab-form');
+        const subPrevBtn = document.getElementById('subtab-preview');
+        const formPane = document.getElementById('editor-form-pane');
+        const prevPane = document.getElementById('editor-preview-pane');
+        subFormBtn.addEventListener('click', () => {
+          formPane.classList.remove('hidden');
+          prevPane.classList.add('hidden');
+          subFormBtn.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-teal-600 text-white shadow-md transition flex items-center justify-center gap-1.5';
+          subPrevBtn.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-800 border border-slate-300 shadow-xs transition flex items-center justify-center gap-1.5';
+        });
+        subPrevBtn.addEventListener('click', () => {
+          formPane.classList.add('hidden');
+          prevPane.classList.remove('hidden');
+          subPrevBtn.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-teal-600 text-white shadow-md transition flex items-center justify-center gap-1.5';
+          subFormBtn.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-800 border border-slate-300 shadow-xs transition flex items-center justify-center gap-1.5';
+          requestAnimationFrame(scalePreviewSheets);
+        });
+
+        const fieldMap = {
+          'f-doc-type': 'docType',
+          'f-gst-mode': 'gstMode',
+          'f-inv-no': 'invNo',
+          'f-date': 'date',
+          'f-status': 'status',
+          'f-del-note': 'deliveryNote',
+          'f-pay-terms': 'paymentTerms',
+          'f-ref-no': 'refNo',
+          'f-other-ref': 'otherRef',
+          'f-order-no': 'orderNo',
+          'f-order-date': 'orderDate',
+          'f-disp-doc': 'dispDocNo',
+          'f-del-note-date': 'delNoteDate',
+          'f-disp-through': 'dispThrough',
+          'f-dest': 'destination',
+          'f-terms-del': 'termsOfDelivery',
+          'f-buyer-name': 'buyerName',
+          'f-buyer-addr': 'buyerAddr',
+          'f-buyer-state': 'buyerState',
+          'f-buyer-code': 'buyerCode',
+          'f-buyer-gstin': 'buyerGstin',
+          'f-cons-name': 'consName',
+          'f-cons-addr': 'consAddr',
+          'f-cons-state': 'consState',
+          'f-cons-code': 'consCode',
+          'f-cons-gstin': 'consGstin'
+        };
+
+        Object.keys(fieldMap).forEach(elId => {
+          const el = document.getElementById(elId);
+          el.addEventListener('input', () => {
+            state.current[fieldMap[elId]] = el.value;
+            renderPreview();
+          });
+          el.addEventListener('change', () => {
+            state.current[fieldMap[elId]] = el.value;
+            renderPreview();
+          });
+        });
+
+        document.getElementById('f-same-consignee').addEventListener('change', (e) => {
+          state.current.sameAsBuyer = e.target.checked;
+          document.getElementById('consignee-fields').classList.toggle('hidden', e.target.checked);
+          renderPreview();
+        });
+
+        document.getElementById('f-auto-round').addEventListener('change', (e) => {
+          state.current.autoRound = e.target.checked;
+          renderPreview();
+        });
+
+        ['c-orig', 'c-dup', 'c-trip'].forEach(id => {
+          document.getElementById(id).addEventListener('change', renderPreview);
+        });
+
+        const itemsList = document.getElementById('items-editor-list');
+        itemsList.addEventListener('input', (e) => {
+          if (!e.target.classList.contains('item-input')) return;
+          const card = e.target.closest('[data-item-idx]');
+          const idx = Number(card.getAttribute('data-item-idx'));
+          const field = e.target.getAttribute('data-field');
+          const item = state.current.items[idx];
+          if (field === 'qty' || field === 'rate') {
+            item[field] = parseFloat(e.target.value) || 0;
+            delete item.manualAmount;
+            delete item.displayRate;
+          } else {
+            item[field] = e.target.value;
+          }
+          renderPreview();
+        });
+
+        itemsList.addEventListener('click', (e) => {
+          if (e.target.classList.contains('btn-remove-item')) {
+            const idx = Number(e.target.getAttribute('data-idx'));
+            state.current.items.splice(idx, 1);
+            renderItemsEditor();
+            renderPreview();
+          }
+        });
+
+        document.getElementById('btn-add-item').addEventListener('click', () => {
+          state.current.items.push({ pkgs: '', title: 'CONCRETE PAVER BLOCKS', sub: '', hsn: '6810', qty: 0, unit: 'Sq.Ft.', rate: 0, gstRate: 18 });
+          renderItemsEditor();
+          renderPreview();
+        });
+
+        document.getElementById('f-product-preset').addEventListener('change', (e) => {
+          if (e.target.value === '') return;
+          const p = state.products[Number(e.target.value)];
+          if (p) {
+            state.current.items.push({ pkgs: '', title: p.title, sub: p.sub || '', hsn: p.hsn, qty: 100, unit: p.unit, rate: p.rate, gstRate: p.gst });
+            renderItemsEditor();
+            renderPreview();
+          }
+          e.target.value = '';
+        });
+
+        const clientSearchEl = document.getElementById('f-client-search');
+        const clientDropdownEl = document.getElementById('f-client-dropdown');
+        clientSearchEl.addEventListener('focus', () => {
+          renderClientPickerDropdown(clientSearchEl.value);
+          clientDropdownEl.classList.remove('hidden');
+        });
+        clientSearchEl.addEventListener('input', () => {
+          renderClientPickerDropdown(clientSearchEl.value);
+          clientDropdownEl.classList.remove('hidden');
+        });
+        clientDropdownEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.client-pick-opt');
+          if (!btn) return;
+          const c = state.clients[Number(btn.getAttribute('data-idx'))];
+          if (c) {
+            state.current.buyerName = c.name;
+            state.current.buyerAddr = c.address;
+            state.current.buyerState = c.state;
+            state.current.buyerCode = c.code;
+            state.current.buyerGstin = c.gstin || '';
+            state.current.destination = c.destination || state.current.destination;
+            state.current.paymentTerms = c.paymentTerms || state.current.paymentTerms;
+            populateFormFromCurrent();
+            showToast('Loaded client ' + c.name);
+          }
+          clientSearchEl.value = '';
+          clientDropdownEl.classList.add('hidden');
+        });
+        const consSearchEl = document.getElementById('f-cons-client-search');
+        const consDropdownEl = document.getElementById('f-cons-client-dropdown');
+        consSearchEl.addEventListener('focus', () => {
+          renderClientPickerDropdown(consSearchEl.value, 'f-cons-client-dropdown');
+          consDropdownEl.classList.remove('hidden');
+        });
+        consSearchEl.addEventListener('input', () => {
+          renderClientPickerDropdown(consSearchEl.value, 'f-cons-client-dropdown');
+          consDropdownEl.classList.remove('hidden');
+        });
+        consDropdownEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.client-pick-opt');
+          if (!btn) return;
+          const c = state.clients[Number(btn.getAttribute('data-idx'))];
+          if (c) {
+            state.current.consName = c.name;
+            state.current.consAddr = c.address;
+            state.current.consState = c.state;
+            state.current.consCode = c.code;
+            state.current.consGstin = c.gstin || '';
+            if (!state.current.destination && c.destination) state.current.destination = c.destination;
+            populateFormFromCurrent();
+            showToast('Loaded Ship-to client ' + c.name);
+          }
+          consSearchEl.value = '';
+          consDropdownEl.classList.add('hidden');
+        });
+        document.getElementById('btn-save-cons-client').addEventListener('click', () => {
+          const name = (state.current.consName || '').trim();
+          if (!name) { showToast('Enter Consignee (Ship to) Name first.', true); return; }
+          const existingIdx = state.clients.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+          const clientObj = {
+            id: existingIdx >= 0 ? state.clients[existingIdx].id : ('CL-' + String(Date.now()).slice(-5)),
+            name,
+            address: state.current.consAddr || '',
+            state: state.current.consState || 'Gujarat',
+            code: state.current.consCode || '24',
+            gstin: state.current.consGstin || '',
+            destination: state.current.destination || '',
+            paymentTerms: existingIdx >= 0 ? (state.clients[existingIdx].paymentTerms || '') : ''
+          };
+          if (existingIdx >= 0) {
+            state.clients[existingIdx] = clientObj;
+          } else {
+            state.clients.push(clientObj);
+          }
+          persistState();
+          renderDropdownsAndMasters();
+          if (state.gsUrl) {
+            gsPost({
+              action: 'upsertClient',
+              row: [clientObj.id, clientObj.name, clientObj.address, clientObj.state, clientObj.code, clientObj.gstin, clientObj.destination, clientObj.paymentTerms]
+            }, 'Saved Ship-to client & synced to Google Sheets!');
+          } else {
+            showToast('Saved Ship-to client locally.');
+          }
+        });
+        document.addEventListener('click', (e) => {
+          if (!clientSearchEl.contains(e.target) && !clientDropdownEl.contains(e.target)) {
+            clientDropdownEl.classList.add('hidden');
+          }
+          if (!consSearchEl.contains(e.target) && !consDropdownEl.contains(e.target)) {
+            consDropdownEl.classList.add('hidden');
+          }
+        });
+        document.getElementById('mc-search').addEventListener('input', renderClientsMasterList);
+
+        document.getElementById('btn-new-doc').addEventListener('click', () => {
+          const nextNum = state.register.length + 102;
+          state.current = {
+            id: 'DOC-' + Date.now(),
+            docType: state.current.docType || 'Tax Invoice',
+            gstMode: state.current.gstMode || 'intra-excl',
+            invNo: nextNum + '/26-27',
+            date: todayLocalISO(),
+            status: 'Issued',
+            deliveryNote: '', paymentTerms: '', refNo: '', otherRef: '', orderNo: '', orderDate: '',
+            dispDocNo: '', delNoteDate: '', dispThrough: '', destination: '', termsOfDelivery: '',
+            buyerName: '', buyerAddr: '', buyerState: 'Gujarat', buyerCode: '24', buyerGstin: '',
+            sameAsBuyer: true, consName: '', consAddr: '', consState: 'Gujarat', consCode: '24', consGstin: '',
+            autoRound: true,
+            items: [{ pkgs: '', title: 'CONCRETE PAVER BLOCKS', sub: '', hsn: '6810', qty: 0, unit: 'Sq.Ft.', rate: 0, gstRate: 18 }]
+          };
+          populateFormFromCurrent();
+          showToast('Started new blank document.');
+        });
+
+        document.getElementById('btn-save-doc').addEventListener('click', () => saveCurrentToRegister(false));
+        document.getElementById('btn-sync-register').addEventListener('click', () => pullFromGoogleSheets(false));
+        async function generatePdfBlob() {
+          if (!window.html2canvas || !window.jspdf) {
+            throw new Error('PDF libraries are still loading. Please try again in a moment.');
+          }
+          const prevPane = document.getElementById('editor-preview-pane');
+          const wasHidden = prevPane && prevPane.classList.contains('hidden');
+          if (wasHidden) prevPane.classList.remove('hidden');
+          const container = document.getElementById('preview-container');
+          const sheets = Array.from(container.querySelectorAll('.tally-sheet'));
+          if (!sheets.length) {
+            if (wasHidden) prevPane.classList.add('hidden');
+            throw new Error('No invoice pages to export.');
+          }
+          container.classList.add('pdf-capturing');
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
+          try {
+            for (let i = 0; i < sheets.length; i++) {
+              const canvas = await window.html2canvas(sheets[i], {
+                scale: 1.5,
+                useCORS: true,
+                backgroundColor: '#ffffff',
+                logging: false
+              });
+              const imgData = canvas.toDataURL('image/jpeg', 0.80);
+              if (i > 0) pdf.addPage('a4', 'p');
+              pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+            }
+          } finally {
+            container.classList.remove('pdf-capturing');
+            if (wasHidden) prevPane.classList.add('hidden');
+            scalePreviewSheets();
+          }
+          const doc = state.current;
+          const safeNo = (doc.invNo || 'DOC').replace(/[^a-zA-Z0-9_-]+/g, '-');
+          const safeParty = (doc.buyerName || 'Client').trim().split(/\s+/).slice(0, 3).join('_').replace(/[^a-zA-Z0-9_-]+/g, '');
+          const fileName = `INV_${safeParty}_${safeNo}.pdf`;
+          return { blob: pdf.output('blob'), fileName };
+        }
+
+        function triggerBlobDownload(blob, fileName) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        async function checkAlreadySavedBeforeExport(actionName) {
+          const existing = findDuplicateInRegister(state.current.invNo, null);
+          if (!existing) return true;
+          return confirmDuplicateAction(
+            'Already Saved in Register',
+            `${state.current.docType} No. "${state.current.invNo}" is already saved in the Register (${existing.buyerName || 'Saved record'}). ${actionName} anyway?`,
+            actionName
+          );
+        }
+
+        document.getElementById('btn-download-pdf').addEventListener('click', async () => {
+          if (!(await checkAlreadySavedBeforeExport('Download PDF'))) return;
+          const btn = document.getElementById('btn-download-pdf');
+          const origText = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Generating...';
+          try {
+            const { blob, fileName } = await generatePdfBlob();
+            triggerBlobDownload(blob, fileName);
+            showToast('Downloaded ' + fileName);
+          } catch (err) {
+            showToast('PDF error: ' + err.message, true);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = origText;
+          }
+        });
+
+        document.getElementById('btn-share-pdf').addEventListener('click', async () => {
+          if (!(await checkAlreadySavedBeforeExport('Share PDF'))) return;
+          const btn = document.getElementById('btn-share-pdf');
+          const origText = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Preparing...';
+          try {
+            const { blob, fileName } = await generatePdfBlob();
+            const file = new File([blob], fileName, { type: 'application/pdf' });
+            const doc = state.current;
+            const shareTitle = `${doc.docType} ${doc.invNo} - ${doc.buyerName || state.company.name || 'Invoice'}`;
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: shareTitle,
+                text: `${doc.docType} No. ${doc.invNo} from ${state.company.name || 'Company'}`
+              });
+              showToast('Shared ' + fileName);
+            } else {
+              triggerBlobDownload(blob, fileName);
+              showToast('PDF downloaded (' + fileName + '). Direct share is supported on mobile/compatible browsers.');
+            }
+          } catch (err) {
+            if (err && err.name !== 'AbortError') {
+              showToast('Share error: ' + err.message, true);
+            }
+          } finally {
+            btn.disabled = false;
+            btn.textContent = origText;
+          }
+        });
+
+        document.getElementById('btn-print-doc').addEventListener('click', () => {
+          const existing = findDuplicateInRegister(state.current.invNo, null);
+          if (existing) {
+            showToast(`Note: "${state.current.invNo}" is already saved in Register.`);
+          }
+          try {
+            window.print();
+          } catch (e) {
+            showToast('Print dialog blocked here — use Download PDF instead.', true);
+          }
+        });
+
+        const handleCopyTsv = () => {
+          const { invoiceRow } = buildSheetPayload(state.current);
+          const tsv = invoiceRow.map(v => String(v == null ? '' : v).replace(/[\t\n\r]+/g, ' ')).join('\t');
+          copyTextSafe(tsv, 'Copied tab-separated row! Paste directly into Invoices_Challans.');
+        };
+        document.getElementById('btn-copy-tsv').addEventListener('click', handleCopyTsv);
+        document.getElementById('btn-copy-tsv-2').addEventListener('click', handleCopyTsv);
+                document.getElementById('btn-export-csv').addEventListener('click', exportRegisterCsv);
+        document.getElementById('btn-export-csv-2').addEventListener('click', exportRegisterCsv);
+        document.getElementById('btn-save-doc-2').addEventListener('click', () => saveCurrentToRegister(false));
+        document.getElementById('btn-push-all-sheets').addEventListener('click', pushToGoogleSheets);
+        document.getElementById('btn-pull-sheets').addEventListener('click', () => pullFromGoogleSheets(false));
+
+        document.getElementById('reg-search').addEventListener('input', renderRegister);
+        document.getElementById('reg-filter-type').addEventListener('change', renderRegister);
+        ['register-tbody', 'register-mobile-list'].forEach(listId => {
+        document.getElementById(listId).addEventListener('click', (e) => {
+          const id = e.target.getAttribute('data-id');
+          if (!id) return;
+          if (e.target.classList.contains('btn-reg-load')) {
+            const found = state.register.find(r => r.id === id);
+            if (found) {
+              state.current = JSON.parse(JSON.stringify(found));
+              populateFormFromCurrent();
+              document.querySelector('[data-tab="editor"]').click();
+              showToast('Loaded ' + found.invNo + ' into editor.');
+            }
+          } else if (e.target.classList.contains('btn-reg-dup')) {
+            const found = state.register.find(r => r.id === id);
+            if (found) {
+              const clone = JSON.parse(JSON.stringify(found));
+              clone.id = 'DOC-' + Date.now();
+              clone.invNo = found.invNo + '-COPY';
+              clone.date = todayLocalISO();
+              state.current = clone;
+              populateFormFromCurrent();
+              document.querySelector('[data-tab="editor"]').click();
+              showToast('Cloned ' + found.invNo + ' as new draft.');
+            }
+          } else if (e.target.classList.contains('btn-reg-del')) {
+            const targetDoc = state.register.find(r => r.id === id);
+            state.register = state.register.filter(r => r.id !== id);
+            persistState();
+            renderRegister();
+            if (state.gsUrl && targetDoc && targetDoc.invNo) {
+              gsPost({ action: 'deleteInvoice', invNo: targetDoc.invNo }, 'Deleted ' + targetDoc.invNo + ' from app & Google Sheet.');
+            } else {
+              showToast('Deleted record from register.');
+            }
+          }
+        });
+        });
+
+        document.getElementById('btn-add-client').addEventListener('click', () => {
+          document.getElementById('mc-edit-idx').value = '-1';
+          document.getElementById('mc-name').value = '';
+          document.getElementById('mc-addr').value = '';
+          document.getElementById('mc-state').value = 'Gujarat';
+          document.getElementById('mc-code').value = '24';
+          document.getElementById('mc-gstin').value = '';
+          document.getElementById('mc-dest').value = '';
+          document.getElementById('clients-form-box').classList.remove('hidden');
+        });
+        document.getElementById('btn-cancel-client').addEventListener('click', () => document.getElementById('clients-form-box').classList.add('hidden'));
+        document.getElementById('btn-save-client').addEventListener('click', () => {
+          const name = document.getElementById('mc-name').value.trim();
+          const addr = document.getElementById('mc-addr').value.trim();
+          if (!name) { showToast('Party Name is required.', true); return; }
+          const editIdx = Number(document.getElementById('mc-edit-idx').value);
+          const clientObj = {
+            id: editIdx >= 0 && state.clients[editIdx] ? state.clients[editIdx].id : ('CL-' + String(Date.now()).slice(-5)),
+            name,
+            address: addr,
+            state: document.getElementById('mc-state').value.trim() || 'Gujarat',
+            code: document.getElementById('mc-code').value.trim() || '24',
+            gstin: document.getElementById('mc-gstin').value.trim(),
+            destination: document.getElementById('mc-dest').value.trim(),
+            paymentTerms: editIdx >= 0 && state.clients[editIdx] ? (state.clients[editIdx].paymentTerms || '') : ''
+          };
+          if (editIdx >= 0) {
+            state.clients[editIdx] = clientObj;
+          } else {
+            state.clients.push(clientObj);
+          }
+          persistState();
+          renderDropdownsAndMasters();
+          document.getElementById('clients-form-box').classList.add('hidden');
+          if (state.gsUrl) {
+            gsPost({
+              action: 'upsertClient',
+              row: [clientObj.id, clientObj.name, clientObj.address, clientObj.state, clientObj.code, clientObj.gstin, clientObj.destination, clientObj.paymentTerms]
+            }, 'Client saved & synced to Google Sheets!');
+          } else {
+            showToast(editIdx >= 0 ? 'Client updated.' : 'Client added.');
+          }
+        });
+
+        document.getElementById('clients-list').addEventListener('click', (e) => {
+          const idx = Number(e.target.getAttribute('data-idx'));
+          if (e.target.classList.contains('btn-del-client')) {
+            const removed = state.clients[idx];
+            state.clients.splice(idx, 1);
+            persistState();
+            renderDropdownsAndMasters();
+            if (state.gsUrl && removed) {
+              gsPost({ action: 'deleteClient', id: removed.id }, 'Deleted client from app & Google Sheet.');
+            }
+          } else if (e.target.classList.contains('btn-edit-client')) {
+            const c = state.clients[idx];
+            if (c) {
+              document.getElementById('mc-edit-idx').value = String(idx);
+              document.getElementById('mc-name').value = c.name || '';
+              document.getElementById('mc-addr').value = c.address || '';
+              document.getElementById('mc-state').value = c.state || 'Gujarat';
+              document.getElementById('mc-code').value = c.code || '24';
+              document.getElementById('mc-gstin').value = c.gstin || '';
+              document.getElementById('mc-dest').value = c.destination || '';
+              document.getElementById('clients-form-box').classList.remove('hidden');
+            }
+          } else if (e.target.classList.contains('btn-use-client')) {
+            const c = state.clients[idx];
+            if (c) {
+              state.current.buyerName = c.name;
+              state.current.buyerAddr = c.address;
+              state.current.buyerState = c.state;
+              state.current.buyerCode = c.code;
+              state.current.buyerGstin = c.gstin || '';
+              state.current.destination = c.destination || '';
+              populateFormFromCurrent();
+              document.querySelector('[data-tab="editor"]').click();
+              showToast('Applied client ' + c.name);
+            }
+          }
+        });
+
+        document.getElementById('btn-add-product').addEventListener('click', () => {
+          document.getElementById('mp-edit-idx').value = '-1';
+          document.getElementById('mp-title').value = 'CONCRETE PAVER BLOCKS';
+          document.getElementById('mp-sub').value = '';
+          document.getElementById('mp-hsn').value = '6810';
+          document.getElementById('mp-unit').value = 'Sq.Ft.';
+          document.getElementById('mp-rate').value = '';
+          document.getElementById('mp-gst').value = '18';
+          document.getElementById('products-form-box').classList.remove('hidden');
+        });
+        document.getElementById('btn-cancel-product').addEventListener('click', () => document.getElementById('products-form-box').classList.add('hidden'));
+        document.getElementById('btn-save-product').addEventListener('click', () => {
+          const title = document.getElementById('mp-title').value.trim();
+          const sub = document.getElementById('mp-sub').value.trim();
+          if (!title) { showToast('Description Title is required.', true); return; }
+          const editIdx = Number(document.getElementById('mp-edit-idx').value);
+          const prodObj = {
+            id: editIdx >= 0 && state.products[editIdx] ? state.products[editIdx].id : ('PRD-' + String(Date.now()).slice(-5)),
+            title,
+            sub,
+            hsn: document.getElementById('mp-hsn').value.trim() || '6810',
+            unit: document.getElementById('mp-unit').value.trim() || 'Sq.Ft.',
+            rate: parseFloat(document.getElementById('mp-rate').value) || 0,
+            gst: parseFloat(document.getElementById('mp-gst').value) || 18
+          };
+          if (editIdx >= 0) {
+            state.products[editIdx] = prodObj;
+          } else {
+            state.products.push(prodObj);
+          }
+          persistState();
+          renderDropdownsAndMasters();
+          document.getElementById('products-form-box').classList.add('hidden');
+          if (state.gsUrl) {
+            gsPost({
+              action: 'upsertProduct',
+              row: [prodObj.id, prodObj.title, prodObj.sub, prodObj.hsn, prodObj.unit, prodObj.rate, prodObj.gst]
+            }, 'Item saved & synced to Google Sheets!');
+          } else {
+            showToast(editIdx >= 0 ? 'Item updated.' : 'Item added.');
+          }
+        });
+
+        document.getElementById('products-list').addEventListener('click', (e) => {
+          const idx = Number(e.target.getAttribute('data-idx'));
+          if (e.target.classList.contains('btn-del-product')) {
+            const removed = state.products[idx];
+            state.products.splice(idx, 1);
+            persistState();
+            renderDropdownsAndMasters();
+            if (state.gsUrl && removed) {
+              gsPost({ action: 'deleteProduct', id: removed.id }, 'Deleted item from app & Google Sheet.');
+            }
+          } else if (e.target.classList.contains('btn-edit-product')) {
+            const p = state.products[idx];
+            if (p) {
+              document.getElementById('mp-edit-idx').value = String(idx);
+              document.getElementById('mp-title').value = p.title || '';
+              document.getElementById('mp-sub').value = p.sub || '';
+              document.getElementById('mp-hsn').value = p.hsn || '6810';
+              document.getElementById('mp-unit').value = p.unit || 'Sq.Ft.';
+              document.getElementById('mp-rate').value = p.rate || 0;
+              document.getElementById('mp-gst').value = p.gst || 18;
+              document.getElementById('products-form-box').classList.remove('hidden');
+            }
+          }
+        });
+
+        document.getElementById('btn-save-company').addEventListener('click', () => {
+          state.company.name = document.getElementById('cs-name').value;
+          state.company.address = document.getElementById('cs-addr').value;
+          state.company.msme = document.getElementById('cs-msme').value;
+          state.company.gstin = document.getElementById('cs-gstin').value;
+          state.company.pan = document.getElementById('cs-pan').value;
+          state.company.state = document.getElementById('cs-state').value;
+          state.company.code = document.getElementById('cs-code').value;
+          state.company.email = document.getElementById('cs-email').value;
+          state.company.bankHolder = document.getElementById('cs-bank-holder').value;
+          state.company.bankName = document.getElementById('cs-bank-name').value;
+          state.company.bankAc = document.getElementById('cs-bank-ac').value;
+          state.company.bankIfsc = document.getElementById('cs-bank-ifsc').value;
+          state.company.jurisdiction = document.getElementById('cs-jurisdiction').value;
+          persistState();
+          renderPreview();
+          if (state.gsUrl) {
+            const co = state.company;
+            gsPost({
+              action: 'upsertCompany',
+              row: [co.unitId || 'BE-NAVSARI', co.name, co.address, co.msme, co.gstin, co.pan, co.state, co.code, co.email, co.bankHolder, co.bankName, co.bankAc, co.bankIfsc, co.jurisdiction]
+            }, 'Company settings updated & synced to Google Sheets!');
+          } else {
+            showToast('Company & Bank settings updated.');
+          }
+        });
+
+        function saveGsUrl(shouldPull) {
+          const val = document.getElementById('gs-webapp-url').value.trim();
+          if (val === state.gsUrl && !shouldPull) return;
+          state.gsUrl = val;
+          persistState();
+          updateSyncBadge();
+          if (shouldPull && val) {
+            showToast('Saved Apps Script Web App URL. Pulling sheet data...');
+            pullFromGoogleSheets(false);
+          }
+        }
+        document.getElementById('btn-save-gs-url').addEventListener('click', () => saveGsUrl(true));
+        function applyPasscode(val) {
+          state.gsKey = (val || '').trim();
+          document.getElementById('gs-passcode').value = state.gsKey;
+          persistState();
+          document.getElementById('passcode-modal').classList.add('hidden');
+          if (state.gsKey && state.gsUrl) {
+            pullFromGoogleSheets(false);
+          }
+        }
+        document.getElementById('btn-save-gs-key').addEventListener('click', () => {
+          applyPasscode(document.getElementById('gs-passcode').value);
+        });
+        document.getElementById('btn-submit-passcode').addEventListener('click', () => {
+          applyPasscode(document.getElementById('modal-passcode-input').value);
+        });
+        document.getElementById('modal-passcode-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') applyPasscode(e.target.value);
+        });
+        document.getElementById('btn-close-passcode-modal').addEventListener('click', () => {
+          document.getElementById('passcode-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-skip-passcode').addEventListener('click', () => {
+          document.getElementById('passcode-modal').classList.add('hidden');
+          setSyncStatus('Offline', 'bg-slate-400');
+        });
+        document.getElementById('gs-webapp-url').addEventListener('change', () => saveGsUrl(true));
+
+                function lockSheetsTab() {
+          document.getElementById('sheets-lock-gate').classList.remove('hidden');
+          document.getElementById('sheets-unlocked-content').classList.add('hidden');
+          document.getElementById('sheets-gate-pin').value = '';
+        }
+        function tryUnlockSheetsTab() {
+          const pin = document.getElementById('sheets-gate-pin').value.trim();
+          if (!pin) { showToast('Please enter your sync passcode.', true); return; }
+          if (state.gsKey && pin !== state.gsKey) {
+            showToast('Incorrect passcode.', true);
+            return;
+          }
+          if (!state.gsKey) {
+            state.gsKey = pin;
+            document.getElementById('gs-passcode').value = pin;
+            persistState();
+          }
+          document.getElementById('sheets-lock-gate').classList.add('hidden');
+          document.getElementById('sheets-unlocked-content').classList.remove('hidden');
+          document.getElementById('sheets-gate-pin').value = '';
+        }
+        document.getElementById('btn-unlock-sheets-tab').addEventListener('click', tryUnlockSheetsTab);
+        document.getElementById('sheets-gate-pin').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') tryUnlockSheetsTab();
+        });
+        document.getElementById('btn-lock-sheets-tab').addEventListener('click', lockSheetsTab);
+        document.getElementById('btn-copy-apps-script').addEventListener('click', () => {
+          copyTextSafe(APPS_SCRIPT_TEMPLATE, 'Apps Script code copied!');
+        });
+
+        document.getElementById('csv-import-input').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const lines = String(ev.target.result || '').split(/\r?\n/).filter(Boolean);
+            if (lines.length < 2) { showToast('CSV appears empty.', true); return; }
+            let imported = 0;
+            for (let i = 1; i < lines.length; i++) {
+              const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+              if (!cols[1] || cols[0] === 'Total') continue;
+              state.register.push({
+                id: 'CSV-' + Date.now() + '-' + i,
+                docType: cols[0] || 'Tax Invoice',
+                gstMode: 'intra-excl',
+                invNo: cols[1],
+                date: cols[2] || '',
+                buyerName: cols[3] || '',
+                buyerAddr: cols[4] || '',
+                buyerState: cols[5] || 'Gujarat',
+                buyerCode: cols[6] || '24',
+                buyerGstin: cols[7] || '',
+                sameAsBuyer: true,
+                consName: cols[3] || '',
+                consAddr: cols[4] || '',
+                consState: cols[5] || 'Gujarat',
+                consCode: cols[6] || '24',
+                consGstin: '',
+                destination: cols[8] || '',
+                dispThrough: cols[9] || '',
+                autoRound: true,
+                status: cols[19] || 'Issued',
+                items: [{ pkgs: '', title: 'CONCRETE PAVER BLOCKS', sub: '', hsn: '6810', qty: parseFloat(cols[10]) || 0, unit: cols[11] || 'Sq.Ft.', rate: 0, manualAmount: parseFloat(cols[12]) || 0, gstRate: 18 }]
+              });
+              imported++;
+            }
+            persistState();
+            renderRegister();
+            showToast('Imported ' + imported + ' records from CSV.');
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      const hardlockOverlay = document.getElementById('app-hardlock-overlay');
+      const hardlockUrlWrap = document.getElementById('hardlock-url-wrap');
+      const hardlockUrlInput = document.getElementById('hardlock-gs-url');
+      const hardlockPassInput = document.getElementById('hardlock-password');
+      const hardlockErrEl = document.getElementById('hardlock-error');
+      const hardlockBtn = document.getElementById('btn-hardlock-unlock');
+      const toggleUrlBtn = document.getElementById('btn-toggle-hardlock-url');
+
+      function showHardlockError(msg) {
+        if (!msg) {
+          hardlockErrEl.classList.add('hidden');
+          hardlockErrEl.textContent = '';
+        } else {
+          hardlockErrEl.textContent = msg;
+          hardlockErrEl.classList.remove('hidden');
+        }
+      }
+
+      function showHardlockGate(clearKey) {
+        if (clearKey) {
+          state.gsKey = '';
+          persistState();
+        }
+        hardlockUrlInput.value = state.gsUrl || '';
+        
+        hardlockPassInput.value = '';
+        showHardlockError('');
+        hardlockOverlay.classList.remove('hidden');
+        setTimeout(() => (state.gsUrl ? hardlockPassInput : hardlockUrlInput).focus(), 50);
+      }
+
+      async function verifyHardlock(url, key) {
+        const cleanUrl = (url || '').trim();
+        const cleanKey = (key || '').trim();
+        if (!cleanUrl) {
+          hardlockUrlWrap.classList.remove('hidden');
+          throw new Error('Please paste your deployed Apps Script /exec Web App URL.');
+        }
+        if (cleanUrl.includes('/dev')) {
+          throw new Error('Use the deployed /exec Web App URL, not the /dev test URL.');
+        }
+        if (!cleanKey) {
+          throw new Error('Please enter the password.');
+        }
+        const sep = cleanUrl.includes('?') ? '&' : '?';
+        const verifyUrl = cleanUrl + sep + 'action=verify&key=' + encodeURIComponent(cleanKey);
+        let json;
+        try {
+          const res = await fetch(verifyUrl, { redirect: 'follow' });
+          json = await res.json();
+        } catch (fetchErr) {
+          json = await jsonpPull(verifyUrl);
+        }
+        if (!json || !json.ok) {
+          throw new Error((json && json.error) || 'Invalid password.');
+        }
+        return true;
+      }
+
+      async function handleHardlockSubmit() {
+        const urlVal = hardlockUrlInput.value.trim();
+        const passVal = hardlockPassInput.value.trim();
+        hardlockBtn.disabled = true;
+        hardlockBtn.textContent = 'Verifying...';
+        showHardlockError('');
+        try {
+          await verifyHardlock(urlVal, passVal);
+          state.gsUrl = urlVal;
+          state.gsKey = passVal;
+          document.getElementById('gs-webapp-url').value = state.gsUrl;
+          document.getElementById('gs-passcode').value = state.gsKey;
+          persistState();
+          updateSyncBadge();
+          hardlockOverlay.classList.add('hidden');
+          pullFromGoogleSheets(true);
+        } catch (err) {
+          showHardlockError(err.message);
+        } finally {
+          hardlockBtn.disabled = false;
+          hardlockBtn.textContent = 'Unlock Web App';
+        }
+      }
+
+      hardlockUrlInput.addEventListener('input', () => {
+        state.gsUrl = hardlockUrlInput.value.trim();
+        document.getElementById('gs-webapp-url').value = state.gsUrl;
+        persistState();
+        updateSyncBadge();
+      });
+      toggleUrlBtn.addEventListener('click', () => {
+        hardlockUrlWrap.classList.toggle('hidden');
+      });
+      hardlockBtn.addEventListener('click', handleHardlockSubmit);
+      hardlockPassInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleHardlockSubmit();
+      });
+      document.getElementById('btn-lock-app').addEventListener('click', () => {
+        showHardlockGate(true);
+      });
+
+      loadState();
+      document.getElementById('apps-script-code').textContent = APPS_SCRIPT_TEMPLATE;
+      document.getElementById('gs-webapp-url').value = state.gsUrl || '';
+      document.getElementById('gs-passcode').value = state.gsKey || '';
+      updateSyncBadge();
+      renderDropdownsAndMasters();
+      populateFormFromCurrent();
+      renderRegister();
+      window.addEventListener('resize', scalePreviewSheets);
+      bindEvents();
+      if (state.gsUrl && state.gsKey) {
+        hardlockBtn.disabled = true;
+        hardlockBtn.textContent = 'Verifying...';
+        hardlockUrlInput.value = state.gsUrl;
+        
+        verifyHardlock(state.gsUrl, state.gsKey)
+          .then(() => {
+            hardlockOverlay.classList.add('hidden');
+            pullFromGoogleSheets(true);
+          })
+          .catch(() => {
+            showHardlockGate(true);
+            showHardlockError('Session expired or password changed. Please re-enter password.');
+          })
+          .finally(() => {
+            hardlockBtn.disabled = false;
+            hardlockBtn.textContent = 'Unlock Web App';
+          });
+      } else {
+        setSyncStatus('Locked', 'bg-amber-400');
+        showHardlockGate(false);
+      }
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
