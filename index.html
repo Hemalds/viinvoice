@@ -713,6 +713,22 @@
     </div>
   </div>
 
+  <!-- Company Settings Unlock Modal -->
+  <div id="company-passcode-modal" class="no-print hidden fixed inset-0 z-50 bg-zinc-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Unlock Company Settings</h3>
+        <button type="button" id="btn-close-co-pass" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600">Enter your sync password to edit Company &amp; Bank Settings.</p>
+      <input type="password" id="co-passcode-input" placeholder="Enter password" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500" />
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="btn-cancel-co-pass" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+        <button type="button" id="btn-submit-co-pass" class="px-4 py-1.5 text-xs bg-sky-700 hover:bg-sky-600 text-white font-semibold rounded-lg">Unlock</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="no-print fixed bottom-16 md:bottom-5 right-4 z-50 hidden max-w-sm bg-zinc-900 text-white text-sm px-4 py-3 rounded-xl shadow-xl border border-zinc-700 flex items-center gap-2.5"></div>
 
@@ -1021,16 +1037,40 @@
             <p class="text-xs text-slate-500">All saved documents stored locally and synced with your Google Sheet</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input type="text" id="reg-search" placeholder="Search party, no., destination..." class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg w-56" />
-            <select id="reg-filter-type" class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg">
+            <button type="button" id="btn-sync-register" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Sync from Sheet</button>
+            <button type="button" id="btn-export-csv" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold transition">Export CSV</button>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-4 flex flex-wrap items-end gap-2.5">
+          <div class="flex-1 min-w-[170px]">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="reg-search">Search</label>
+            <input type="text" id="reg-search" placeholder="No., party, destination..." class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+          </div>
+          <div class="min-w-[150px]">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="reg-filter-party">Party</label>
+            <select id="reg-filter-party" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+              <option value="ALL">All Parties</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="reg-filter-type">Doc Type</label>
+            <select id="reg-filter-type" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
               <option value="ALL">All Types</option>
               <option value="Tax Invoice">Tax Invoice</option>
               <option value="Invoice-cum-Challan">Invoice-cum-Challan</option>
               <option value="Delivery Challan">Delivery Challan</option>
             </select>
-            <button type="button" id="btn-sync-register" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Sync from Sheet</button>
-            <button type="button" id="btn-export-csv" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold transition">Export CSV</button>
           </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="reg-date-from">From</label>
+            <input type="date" id="reg-date-from" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="reg-date-to">To</label>
+            <input type="date" id="reg-date-to" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+          </div>
+          <button type="button" id="btn-reg-clear" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700">Clear</button>
+          <span id="reg-showing-count" class="text-xs font-semibold text-slate-600 ml-auto self-center">Showing 0 of 0</span>
         </div>
 
         <!-- Mobile Compact List -->
@@ -1060,10 +1100,10 @@
     <section id="view-masters" class="view-section hidden no-print space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Clients Master -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="bg-amber-50/70 rounded-xl border border-amber-200 shadow-sm p-4 sm:p-5">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-base font-bold text-slate-900">Clients Master</h2>
+              <h2 class="text-base font-bold text-amber-950">Clients Master</h2>
               <p class="text-xs text-slate-500">Synced with <code class="bg-slate-100 px-1 rounded">Clients_Master</code> tab</p>
             </div>
             <button type="button" id="btn-add-client" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">+ Add Client</button>
@@ -1090,10 +1130,10 @@
         </div>
 
         <!-- Items Master -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="bg-emerald-50/70 rounded-xl border border-emerald-200 shadow-sm p-4 sm:p-5">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-base font-bold text-slate-900">Items Master</h2>
+              <h2 class="text-base font-bold text-emerald-950">Items Master</h2>
               <p class="text-xs text-slate-500">Synced with <code class="bg-slate-100 px-1 rounded">Products_Master</code> tab</p>
             </div>
             <button type="button" id="btn-add-product" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">+ Add Item</button>
@@ -1124,13 +1164,19 @@
       </div>
 
       <!-- Company Settings -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-3">
+      <div class="bg-sky-50/70 rounded-xl border border-sky-200 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Company &amp; Bank Settings</h2>
-            <p class="text-xs text-slate-500">Printed on every Tax Invoice &amp; Delivery Challan</p>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-bold text-sky-950">Company &amp; Bank Settings</h2>
+              <span id="company-lock-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">&#128274; Locked</span>
+            </div>
+            <p class="text-xs text-sky-800/80">Printed on every Tax Invoice &amp; Delivery Challan</p>
           </div>
-          <button type="button" id="btn-save-company" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Update Settings</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-unlock-company" class="px-3.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-semibold">&#128275; Unlock to Edit</button>
+            <button type="button" id="btn-save-company" disabled class="hidden px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold disabled:opacity-50">Update Settings</button>
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
           <div>
@@ -1572,8 +1618,7 @@ function sheetToObjects(sheet) {
             if (Array.isArray(parsed.clients)) state.clients = parsed.clients;
             if (Array.isArray(parsed.products)) state.products = parsed.products;
             if (Array.isArray(parsed.register) && parsed.register.length) state.register = parsed.register;
-            if (parsed.current) state.current = parsed.current;
-            if (typeof parsed.gsUrl === 'string' && parsed.gsUrl.trim()) {
+                        if (typeof parsed.gsUrl === 'string' && parsed.gsUrl.trim()) {
               state.gsUrl = parsed.gsUrl.trim();
             }
             if (typeof parsed.gsKey === 'string') {
@@ -2509,15 +2554,15 @@ function sheetToObjects(sheet) {
             (c.gstin || '').toLowerCase().includes(q));
 
         document.getElementById('clients-list').innerHTML = filtered.map(({ c, i }) => `
-          <div class="py-2.5 flex items-start justify-between gap-2">
-            <div>
-              <div class="font-semibold text-slate-800">${esc(c.name)}</div>
+          <div class="p-3 my-1.5 rounded-lg bg-white border border-amber-200 shadow-2xs flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-900">${esc(c.name)}</div>
               <div class="text-xs text-slate-500">${esc(c.address)} &bull; ${esc(c.state)} (${esc(c.code)}) ${c.destination ? '&bull; Dest: ' + esc(c.destination) : ''} ${c.gstin ? '&bull; GSTIN: ' + esc(c.gstin) : ''}</div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" class="btn-use-client text-xs text-teal-600 hover:underline font-medium" data-idx="${i}">Use</button>
-              <button type="button" class="btn-edit-client text-xs text-slate-600 hover:underline font-medium" data-idx="${i}">Edit</button>
-              <button type="button" class="btn-del-client text-xs text-red-600 hover:underline" data-idx="${i}">Delete</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" class="btn-use-client px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold" data-idx="${i}">Use</button>
+              <button type="button" class="btn-edit-client px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold" data-idx="${i}">Edit</button>
+              <button type="button" class="btn-del-client px-2.5 py-1 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold" data-idx="${i}">Delete</button>
             </div>
           </div>
         `).join('') || '<div class="py-4 text-center text-xs text-slate-400">No matching clients found.</div>';
@@ -2535,14 +2580,14 @@ function sheetToObjects(sheet) {
         renderClientsMasterList();
 
         document.getElementById('products-list').innerHTML = state.products.map((p, i) => `
-          <div class="py-2.5 flex items-start justify-between gap-2">
-            <div>
-              <div class="font-semibold text-slate-800">${esc(p.title)}${p.sub ? ' &mdash; <span class="text-teal-700">' + esc(p.sub) + '</span>' : ''}</div>
+          <div class="p-3 my-1.5 rounded-lg bg-white border border-emerald-200 shadow-2xs flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-900">${esc(p.title)}${p.sub ? ' &mdash; <span class="text-emerald-700">' + esc(p.sub) + '</span>' : ''}</div>
               <div class="text-xs text-slate-500">HSN: ${esc(p.hsn)} &bull; Unit: ${esc(p.unit)} &bull; Rate: ₹${fmtNum(p.rate)} &bull; GST: ${p.gst}%</div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" class="btn-edit-product text-xs text-slate-600 hover:underline font-medium" data-idx="${i}">Edit</button>
-              <button type="button" class="btn-del-product text-xs text-red-600 hover:underline" data-idx="${i}">Delete</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" class="btn-edit-product px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold" data-idx="${i}">Edit</button>
+              <button type="button" class="btn-del-product px-2.5 py-1 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold" data-idx="${i}">Delete</button>
             </div>
           </div>
         `).join('') || '<div class="py-4 text-center text-xs text-slate-400">No items saved yet.</div>';
@@ -2563,21 +2608,51 @@ function sheetToObjects(sheet) {
         document.getElementById('cs-jurisdiction').value = co.jurisdiction;
       }
 
-      function renderRegister() {
+      function getFilteredRegister() {
         const q = (document.getElementById('reg-search').value || '').toLowerCase();
         const typeFilter = document.getElementById('reg-filter-type').value;
+        const partyEl = document.getElementById('reg-filter-party');
+        const partyFilter = partyEl ? partyEl.value : 'ALL';
+        const dateFrom = (document.getElementById('reg-date-from') && document.getElementById('reg-date-from').value) || '';
+        const dateTo = (document.getElementById('reg-date-to') && document.getElementById('reg-date-to').value) || '';
 
-        const filtered = state.register.filter(r => {
+        const indexed = state.register.map((r, idx) => ({ r, idx }));
+        const matches = indexed.filter(({ r }) => {
           if (typeFilter !== 'ALL' && r.docType !== typeFilter) return false;
+          if (partyFilter !== 'ALL' && (r.buyerName || '').trim() !== partyFilter) return false;
+          if (dateFrom && (!r.date || r.date < dateFrom)) return false;
+          if (dateTo && (!r.date || r.date > dateTo)) return false;
           if (!q) return true;
           return (r.invNo || '').toLowerCase().includes(q) ||
             (r.buyerName || '').toLowerCase().includes(q) ||
             (r.destination || '').toLowerCase().includes(q);
         });
+        matches.sort((a, b) => {
+          const dCmp = (b.r.date || '').localeCompare(a.r.date || '');
+          return dCmp !== 0 ? dCmp : (a.idx - b.idx);
+        });
+        return matches.map(m => m.r);
+      }
+
+      function populateRegisterPartyFilter() {
+        const partyEl = document.getElementById('reg-filter-party');
+        if (!partyEl) return;
+        const prev = partyEl.value;
+        const parties = Array.from(new Set(state.register.map(r => (r.buyerName || '').trim()).filter(Boolean))).sort();
+        partyEl.innerHTML = '<option value="ALL">All Parties</option>' +
+          parties.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+        partyEl.value = parties.includes(prev) ? prev : 'ALL';
+      }
+
+      function renderRegister() {
+        populateRegisterPartyFilter();
+        const filtered = getFilteredRegister();
 
         document.getElementById('reg-count-badge').textContent = state.register.length;
         const mrb = document.getElementById('mob-reg-count');
         if (mrb) mrb.textContent = state.register.length;
+        const showEl = document.getElementById('reg-showing-count');
+        if (showEl) showEl.textContent = `Showing ${filtered.length} of ${state.register.length}`;
 
         document.getElementById('register-mobile-list').innerHTML = filtered.map(r => {
           const t = computeTotals(r);
@@ -2599,10 +2674,10 @@ function sheetToObjects(sheet) {
                 <span class="truncate font-medium text-slate-800">${esc(r.buyerName)}${r.destination ? ' &bull; ' + esc(r.destination) : ''}</span>
                 <span class="shrink-0">${fmtNum(t.totalQty)} ${esc(t.primaryUnit)}</span>
               </div>
-              <div class="flex items-center gap-4 pt-0.5">
-                <button type="button" class="btn-reg-load text-xs text-teal-600 font-semibold" data-id="${esc(r.id)}">Open</button>
-                <button type="button" class="btn-reg-dup text-xs text-slate-600" data-id="${esc(r.id)}">Clone</button>
-                <button type="button" class="btn-reg-del text-xs text-red-600" data-id="${esc(r.id)}">Delete</button>
+              <div class="flex items-center gap-2 pt-1">
+                <button type="button" class="btn-reg-load px-3 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold" data-id="${esc(r.id)}">Open</button>
+                <button type="button" class="btn-reg-dup px-3 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold" data-id="${esc(r.id)}">Clone</button>
+                <button type="button" class="btn-reg-del px-3 py-1 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold" data-id="${esc(r.id)}">Delete</button>
               </div>
             </div>
           `;
@@ -2618,10 +2693,10 @@ function sheetToObjects(sheet) {
               <td class="py-2 px-3 text-right">${fmtNum(t.totalQty)} ${esc(t.primaryUnit)}</td>
               <td class="py-2 px-3 text-right font-bold text-slate-900">₹${fmtNum(t.grandTotal)}</td>
               <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${statusBadgeClass(r.status)}">${esc(r.status || 'Issued')}</span></td>
-              <td class="py-2 px-3 text-right whitespace-nowrap space-x-2">
-                <button type="button" class="btn-reg-load text-xs text-teal-600 hover:underline font-semibold" data-id="${esc(r.id)}">Open</button>
-                <button type="button" class="btn-reg-dup text-xs text-slate-600 hover:underline" data-id="${esc(r.id)}">Clone</button>
-                <button type="button" class="btn-reg-del text-xs text-red-600 hover:underline" data-id="${esc(r.id)}">Delete</button>
+              <td class="py-2 px-3 text-right whitespace-nowrap space-x-1.5">
+                <button type="button" class="btn-reg-load px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold" data-id="${esc(r.id)}">Open</button>
+                <button type="button" class="btn-reg-dup px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold" data-id="${esc(r.id)}">Clone</button>
+                <button type="button" class="btn-reg-del px-2.5 py-1 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold" data-id="${esc(r.id)}">Delete</button>
               </td>
             </tr>
           `;
@@ -2853,8 +2928,13 @@ function sheetToObjects(sheet) {
       }
 
       function exportRegisterCsv() {
+        const filtered = getFilteredRegister();
+        if (!filtered.length) {
+          showToast('No matching records to export.', true);
+          return;
+        }
         const headers = ['Doc_Type','Invoice_Challan_No','Date','Buyer_Name','Buyer_Address','Buyer_State','Buyer_Code','Buyer_GSTIN','Destination','Dispatched_Through','Total_Qty','Unit','Taxable_Value','CGST','SGST','IGST','Total_Tax','Rounding_Off','Grand_Total','Status'];
-        const rows = state.register.map(r => {
+        const rows = filtered.map(r => {
           const t = computeTotals(r);
           return [r.docType, r.invNo, r.date, r.buyerName, r.buyerAddr, r.buyerState, r.buyerCode, r.buyerGstin, r.destination, r.dispThrough, t.totalQty, t.primaryUnit, t.taxableTotal, t.cgstTotal, t.sgstTotal, t.igstTotal, t.totalTax, t.roundingOff, t.grandTotal, r.status];
         });
@@ -2866,7 +2946,7 @@ function sheetToObjects(sheet) {
         a.download = 'Invoice_Challan_Register.csv';
         a.click();
         URL.revokeObjectURL(url);
-        showToast('Downloaded CSV register.');
+        showToast(`Exported ${filtered.length} filtered record(s) to CSV.`);
       }
 
       async function pushToGoogleSheets() {
@@ -2975,7 +3055,7 @@ function sheetToObjects(sheet) {
             }));
           }
           if (Array.isArray(invoices)) {
-            state.register = invoices.map((inv, idx) => {
+            state.register = invoices.slice().reverse().map((inv, idx) => {
               const no = String(inv.Invoice_Challan_No || '');
               const items = (lineItems || []).filter(li => String(li.Invoice_Challan_No) === no).map(li => ({
                 pkgs: li.No_Kind_Pkgs || '',
@@ -3063,6 +3143,7 @@ function sheetToObjects(sheet) {
           document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
           document.getElementById('view-' + target).classList.remove('hidden');
           if (target !== 'sheets') lockSheetsTab();
+          if (target !== 'masters' && typeof setCompanyLock === 'function') setCompanyLock(true);
           if (target === 'editor') requestAnimationFrame(scalePreviewSheets);
           if ((target === 'register' || target === 'masters') && state.gsUrl && (Date.now() - lastPullTs > 10000)) {
             setSyncStatus('Syncing...', 'bg-amber-400 animate-pulse');
@@ -3459,6 +3540,17 @@ function sheetToObjects(sheet) {
 
         document.getElementById('reg-search').addEventListener('input', renderRegister);
         document.getElementById('reg-filter-type').addEventListener('change', renderRegister);
+        document.getElementById('reg-filter-party').addEventListener('change', renderRegister);
+        document.getElementById('reg-date-from').addEventListener('change', renderRegister);
+        document.getElementById('reg-date-to').addEventListener('change', renderRegister);
+        document.getElementById('btn-reg-clear').addEventListener('click', () => {
+          document.getElementById('reg-search').value = '';
+          document.getElementById('reg-filter-party').value = 'ALL';
+          document.getElementById('reg-filter-type').value = 'ALL';
+          document.getElementById('reg-date-from').value = '';
+          document.getElementById('reg-date-to').value = '';
+          renderRegister();
+        });
         ['register-tbody', 'register-mobile-list'].forEach(listId => {
         document.getElementById(listId).addEventListener('click', (e) => {
           const id = e.target.getAttribute('data-id');
@@ -3485,14 +3577,22 @@ function sheetToObjects(sheet) {
             }
           } else if (e.target.classList.contains('btn-reg-del')) {
             const targetDoc = state.register.find(r => r.id === id);
-            state.register = state.register.filter(r => r.id !== id);
-            persistState();
-            renderRegister();
-            if (state.gsUrl && targetDoc && targetDoc.invNo) {
-              gsPost({ action: 'deleteInvoice', invNo: targetDoc.invNo }, 'Deleted ' + targetDoc.invNo + ' from app & Google Sheet.');
-            } else {
-              showToast('Deleted record from register.');
-            }
+            if (!targetDoc) return;
+            confirmDuplicateAction(
+              'Delete Register Entry?',
+              `Are you sure you want to delete ${targetDoc.docType || 'Document'} "${targetDoc.invNo}" (${targetDoc.buyerName || 'No Party'})? This will also remove it from Google Sheets.`,
+              'Delete'
+            ).then(ok => {
+              if (!ok) return;
+              state.register = state.register.filter(r => r.id !== id);
+              persistState();
+              renderRegister();
+              if (state.gsUrl && targetDoc.invNo) {
+                gsPost({ action: 'deleteInvoice', invNo: targetDoc.invNo }, 'Deleted ' + targetDoc.invNo + ' from app & Google Sheet.');
+              } else {
+                showToast('Deleted record from register.');
+              }
+            });
           }
         });
         });
@@ -3508,7 +3608,7 @@ function sheetToObjects(sheet) {
           document.getElementById('clients-form-box').classList.remove('hidden');
         });
         document.getElementById('btn-cancel-client').addEventListener('click', () => document.getElementById('clients-form-box').classList.add('hidden'));
-        document.getElementById('btn-save-client').addEventListener('click', () => {
+        document.getElementById('btn-save-client').addEventListener('click', async () => {
           const name = document.getElementById('mc-name').value.trim();
           const addr = document.getElementById('mc-addr').value.trim();
           if (!name) { showToast('Party Name is required.', true); return; }
@@ -3524,6 +3624,8 @@ function sheetToObjects(sheet) {
             paymentTerms: editIdx >= 0 && state.clients[editIdx] ? (state.clients[editIdx].paymentTerms || '') : ''
           };
           if (editIdx >= 0) {
+            const ok = await confirmDuplicateAction('Update Client?', `Save changes to client "${name}"?`, 'Update Client');
+            if (!ok) return;
             state.clients[editIdx] = clientObj;
           } else {
             state.clients.push(clientObj);
@@ -3545,12 +3647,16 @@ function sheetToObjects(sheet) {
           const idx = Number(e.target.getAttribute('data-idx'));
           if (e.target.classList.contains('btn-del-client')) {
             const removed = state.clients[idx];
-            state.clients.splice(idx, 1);
-            persistState();
-            renderDropdownsAndMasters();
-            if (state.gsUrl && removed) {
-              gsPost({ action: 'deleteClient', id: removed.id }, 'Deleted client from app & Google Sheet.');
-            }
+            if (!removed) return;
+            confirmDuplicateAction('Delete Client?', `Delete "${removed.name}" from Clients Master and Google Sheets?`, 'Delete').then(ok => {
+              if (!ok) return;
+              state.clients.splice(idx, 1);
+              persistState();
+              renderDropdownsAndMasters();
+              if (state.gsUrl) {
+                gsPost({ action: 'deleteClient', id: removed.id }, 'Deleted client from app & Google Sheet.');
+              }
+            });
           } else if (e.target.classList.contains('btn-edit-client')) {
             const c = state.clients[idx];
             if (c) {
@@ -3590,7 +3696,7 @@ function sheetToObjects(sheet) {
           document.getElementById('products-form-box').classList.remove('hidden');
         });
         document.getElementById('btn-cancel-product').addEventListener('click', () => document.getElementById('products-form-box').classList.add('hidden'));
-        document.getElementById('btn-save-product').addEventListener('click', () => {
+        document.getElementById('btn-save-product').addEventListener('click', async () => {
           const title = document.getElementById('mp-title').value.trim();
           const sub = document.getElementById('mp-sub').value.trim();
           if (!title) { showToast('Description Title is required.', true); return; }
@@ -3605,6 +3711,8 @@ function sheetToObjects(sheet) {
             gst: parseFloat(document.getElementById('mp-gst').value) || 18
           };
           if (editIdx >= 0) {
+            const ok = await confirmDuplicateAction('Update Item?', `Save changes to item "${title}"?`, 'Update Item');
+            if (!ok) return;
             state.products[editIdx] = prodObj;
           } else {
             state.products.push(prodObj);
@@ -3626,12 +3734,16 @@ function sheetToObjects(sheet) {
           const idx = Number(e.target.getAttribute('data-idx'));
           if (e.target.classList.contains('btn-del-product')) {
             const removed = state.products[idx];
-            state.products.splice(idx, 1);
-            persistState();
-            renderDropdownsAndMasters();
-            if (state.gsUrl && removed) {
-              gsPost({ action: 'deleteProduct', id: removed.id }, 'Deleted item from app & Google Sheet.');
-            }
+            if (!removed) return;
+            confirmDuplicateAction('Delete Item?', `Delete "${removed.title}" from Items Master and Google Sheets?`, 'Delete').then(ok => {
+              if (!ok) return;
+              state.products.splice(idx, 1);
+              persistState();
+              renderDropdownsAndMasters();
+              if (state.gsUrl) {
+                gsPost({ action: 'deleteProduct', id: removed.id }, 'Deleted item from app & Google Sheet.');
+              }
+            });
           } else if (e.target.classList.contains('btn-edit-product')) {
             const p = state.products[idx];
             if (p) {
@@ -3647,7 +3759,52 @@ function sheetToObjects(sheet) {
           }
         });
 
-        document.getElementById('btn-save-company').addEventListener('click', () => {
+        const companyInputIds = ['cs-name','cs-addr','cs-msme','cs-gstin','cs-pan','cs-state','cs-code','cs-email','cs-bank-holder','cs-bank-name','cs-bank-ac','cs-bank-ifsc','cs-jurisdiction'];
+        function setCompanyLock(locked) {
+          companyInputIds.forEach(cid => {
+            const el = document.getElementById(cid);
+            if (el) el.disabled = locked;
+          });
+          const saveBtn = document.getElementById('btn-save-company');
+          const unlockBtn = document.getElementById('btn-unlock-company');
+          const badge = document.getElementById('company-lock-badge');
+          if (saveBtn) {
+            saveBtn.disabled = locked;
+            saveBtn.classList.toggle('hidden', locked);
+          }
+          if (unlockBtn) unlockBtn.classList.toggle('hidden', !locked);
+          if (badge) {
+            badge.innerHTML = locked ? '&#128274; Locked' : '&#128275; Unlocked';
+            badge.className = locked
+              ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200'
+              : 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
+          }
+        }
+        setCompanyLock(true);
+
+        document.getElementById('btn-unlock-company').addEventListener('click', () => {
+          document.getElementById('co-passcode-input').value = '';
+          document.getElementById('company-passcode-modal').classList.remove('hidden');
+          setTimeout(() => document.getElementById('co-passcode-input').focus(), 50);
+        });
+        document.getElementById('btn-close-co-pass').addEventListener('click', () => document.getElementById('company-passcode-modal').classList.add('hidden'));
+        document.getElementById('btn-cancel-co-pass').addEventListener('click', () => document.getElementById('company-passcode-modal').classList.add('hidden'));
+        function submitCompanyUnlock() {
+          const pin = document.getElementById('co-passcode-input').value.trim();
+          if (!pin) { showToast('Please enter your password.', true); return; }
+          if (state.gsKey && pin !== state.gsKey) { showToast('Incorrect password.', true); return; }
+          document.getElementById('company-passcode-modal').classList.add('hidden');
+          setCompanyLock(false);
+          showToast('Company & Bank Settings unlocked for editing.');
+        }
+        document.getElementById('btn-submit-co-pass').addEventListener('click', submitCompanyUnlock);
+        document.getElementById('co-passcode-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') submitCompanyUnlock();
+        });
+
+        document.getElementById('btn-save-company').addEventListener('click', async () => {
+          const ok = await confirmDuplicateAction('Update Company Settings?', 'Save changes to Company & Bank Settings and sync to Google Sheets?', 'Update Settings');
+          if (!ok) return;
           state.company.name = document.getElementById('cs-name').value;
           state.company.address = document.getElementById('cs-addr').value;
           state.company.msme = document.getElementById('cs-msme').value;
@@ -3672,6 +3829,7 @@ function sheetToObjects(sheet) {
           } else {
             showToast('Company & Bank settings updated.');
           }
+          setCompanyLock(true);
         });
 
         function saveGsUrl(shouldPull) {
