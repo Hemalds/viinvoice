@@ -233,8 +233,12 @@
       border-right: none;
     }
 
+    .tally-hsn-table thead tr:nth-child(2) th:last-child {
+      border-right: 1px solid #000;
+    }
+
     .tally-footer-section {
-      padding: 6px 7px 0 7px;
+      padding: 6px 0 0 7px;
       flex-shrink: 0;
     }
 
@@ -306,17 +310,17 @@
 
     .busy-doc-title {
       display: inline-block;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
       text-decoration: underline;
-      margin-bottom: 1px;
-      letter-spacing: 0.3px;
+      margin-bottom: 2px;
+      letter-spacing: 0.4px;
     }
 
     .busy-company-name {
-      font-size: 16px;
-      font-weight: 400;
-      letter-spacing: 0.4px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
       line-height: 1.2;
       text-transform: uppercase;
     }
@@ -731,15 +735,20 @@
         <div id="editor-form-pane" class="no-print xl:col-span-5 space-y-4 bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm">
 
           <!-- Document Type & Copies -->
-          <div class="pb-3 border-b border-slate-200">
+          <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Document Setup</h2>
               <span id="editing-badge" class="text-xs px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-medium">New Entry</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1" for="f-doc-type">Document Type</label>
-                <select id="f-doc-type" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                <label class="block text-xs font-semibold text-indigo-900 mb-1" for="f-doc-type">Document Type</label>
+                <div class="grid grid-cols-3 gap-1 bg-white p-1 rounded-lg border border-indigo-200 mb-1.5">
+                  <button type="button" data-doctype="Tax Invoice" class="doc-type-tab py-1.5 px-1.5 rounded-md text-[11px] font-bold transition bg-indigo-600 text-white shadow-xs">Tax Invoice</button>
+                  <button type="button" data-doctype="Invoice-cum-Challan" class="doc-type-tab py-1.5 px-1.5 rounded-md text-[11px] font-bold transition text-slate-700 hover:bg-indigo-50">Inv + Challan</button>
+                  <button type="button" data-doctype="Delivery Challan" class="doc-type-tab py-1.5 px-1.5 rounded-md text-[11px] font-bold transition text-slate-700 hover:bg-indigo-50">Challan</button>
+                </div>
+                <select id="f-doc-type" class="hidden">
                   <option value="Tax Invoice">Tax Invoice</option>
                   <option value="Invoice-cum-Challan">Invoice-cum-Challan</option>
                   <option value="Delivery Challan">Delivery Challan</option>
@@ -786,42 +795,45 @@
               </div>
             </div>
 
-            <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-700">
-              <span class="font-semibold text-slate-600">Print Copies:</span>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" id="c-orig" checked class="rounded text-teal-600" /> Original (Recipient)
+            <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-700">
+              <span class="font-semibold text-indigo-900 mr-1">Print Copies:</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 rounded-full bg-white border border-indigo-200 font-medium shadow-2xs">
+                <input type="checkbox" id="c-orig" checked class="rounded text-indigo-600" /> Original (Recipient)
               </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" id="c-dup" checked class="rounded text-teal-600" /> Duplicate (Transporter)
+              <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 rounded-full bg-white border border-indigo-200 font-medium shadow-2xs">
+                <input type="checkbox" id="c-dup" checked class="rounded text-indigo-600" /> Duplicate (Transporter)
               </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" id="c-trip" class="rounded text-teal-600" /> Triplicate (Supplier)
+              <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 rounded-full bg-white border border-indigo-200 font-medium shadow-2xs">
+                <input type="checkbox" id="c-trip" class="rounded text-indigo-600" /> Triplicate (Supplier)
               </label>
             </div>
           </div>
 
           <!-- Invoice / Challan Header Fields -->
-          <div class="pb-3 border-b border-slate-200">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">Invoice / Challan Details</h3>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-900 mb-2.5">Invoice / Challan Details</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-white p-2.5 rounded-lg border-2 border-sky-300 mb-3 shadow-2xs">
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-inv-no">Invoice / Challan No.</label>
-                <input type="text" id="f-inv-no" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg font-semibold" />
+                <label class="block text-xs font-bold text-sky-900 mb-1" for="f-inv-no">Invoice / Challan No.</label>
+                <input type="text" id="f-inv-no" class="w-full px-2.5 py-1.5 text-sm border border-sky-300 rounded-lg font-bold bg-sky-50/40" />
                 <div id="dup-no-hint" class="hidden text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded px-2 py-0.5 mt-1">&#9888; Already in Register</div>
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-date">Dated</label>
-                <input type="date" id="f-date" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+                <label class="block text-xs font-bold text-sky-900 mb-1" for="f-date">Dated</label>
+                <input type="date" id="f-date" class="w-full px-2.5 py-1.5 text-sm border border-sky-300 rounded-lg font-medium" />
               </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1" for="f-status">Status</label>
-                <select id="f-status" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg">
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-xs font-bold text-sky-900 mb-1" for="f-status">Status</label>
+                <select id="f-status" class="w-full px-2.5 py-1.5 text-sm border border-sky-300 rounded-lg font-semibold">
                   <option value="Issued">Issued</option>
                   <option value="Paid">Paid</option>
                   <option value="Challan Only">Challan Only</option>
                   <option value="Draft">Draft</option>
+                  <option value="Cancelled">Cancelled</option>
                 </select>
               </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1" for="f-del-note">Delivery Note</label>
                 <input type="text" id="f-del-note" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
@@ -874,11 +886,12 @@
           </div>
 
           <!-- Buyer & Consignee -->
-          <div class="pb-3 border-b border-slate-200">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Buyer &amp; Consignee</h3>
-              <div class="relative w-56 sm:w-64">
-                <input type="text" id="f-client-search" autocomplete="off" placeholder="Search saved client..." class="w-full px-2.5 py-1 text-xs border border-slate-300 rounded-md bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500" />
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-2">Buyer &amp; Consignee</h3>
+            <div class="bg-white p-2.5 rounded-lg border border-amber-300 mb-3 shadow-2xs">
+              <label class="block text-[11px] font-bold uppercase tracking-wide text-amber-900 mb-1" for="f-client-search">Pick Buyer from Saved List</label>
+              <div class="relative">
+                <input type="text" id="f-client-search" autocomplete="off" placeholder="Search saved client by name, city, or GSTIN..." class="w-full px-3 py-1.5 text-xs border border-amber-300 rounded-lg bg-amber-50/40 focus:bg-white focus:ring-2 focus:ring-amber-500" />
                 <div id="f-client-dropdown" class="hidden absolute right-0 left-0 mt-1 max-h-56 overflow-y-auto bg-white border border-slate-300 rounded-lg shadow-lg z-20 divide-y divide-slate-100"></div>
               </div>
             </div>
@@ -949,15 +962,13 @@
           </div>
 
           <!-- Line Items -->
-          <div class="pb-3 border-b border-slate-200">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Goods / Line Items</h3>
-              <div class="flex items-center gap-2">
-                <select id="f-product-preset" class="px-2 py-1 text-xs border border-slate-300 rounded-md bg-slate-50">
-                  <option value="">+ Quick Add Item</option>
-                </select>
-                <button type="button" id="btn-add-item" class="px-2.5 py-1 rounded-md bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-semibold transition">+ Blank Row</button>
-              </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-900 mb-2">Goods / Line Items</h3>
+            <div class="bg-white p-2.5 rounded-lg border border-emerald-300 mb-3 flex flex-wrap items-center gap-2 shadow-2xs">
+              <select id="f-product-preset" class="flex-1 min-w-[180px] px-2.5 py-1.5 text-xs font-semibold border border-emerald-300 rounded-lg bg-emerald-50/40 focus:bg-white focus:ring-2 focus:ring-emerald-500">
+                <option value="">+ Add Item from Saved List</option>
+              </select>
+              <button type="button" id="btn-add-item" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shrink-0">+ Blank Row</button>
             </div>
 
             <div id="items-editor-list" class="space-y-3"></div>
@@ -2219,7 +2230,7 @@ function sheetToObjects(sheet) {
                 <div class="busy-party-left">
                   <div>
                     <div>Party Details :</div>
-                    <div style="font-weight:700;margin-top:2px;">${esc(doc.buyerName)}</div>
+                    <div style="font-weight:600;margin-top:2px;">${esc(doc.buyerName)}</div>
                     <div>${esc(doc.buyerAddr).replace(/\n/g, '<br>')}</div>
                     ${shipBlock}
                   </div>
@@ -2406,6 +2417,23 @@ function sheetToObjects(sheet) {
         `).join('');
       }
 
+      function syncDocTypeTabs() {
+        const val = document.getElementById('f-doc-type').value || 'Tax Invoice';
+        document.querySelectorAll('.doc-type-tab').forEach(btn => {
+          const active = btn.getAttribute('data-doctype') === val;
+          btn.className = active
+            ? 'doc-type-tab py-1.5 px-1.5 rounded-md text-[11px] font-bold transition bg-indigo-600 text-white shadow-xs'
+            : 'doc-type-tab py-1.5 px-1.5 rounded-md text-[11px] font-bold transition text-slate-700 hover:bg-indigo-50';
+        });
+      }
+
+      function statusBadgeClass(status) {
+        if (status === 'Paid') return 'bg-emerald-100 text-emerald-800';
+        if (status === 'Cancelled') return 'bg-red-100 text-red-800';
+        if (status === 'Draft') return 'bg-slate-200 text-slate-700';
+        return 'bg-amber-100 text-amber-800';
+      }
+
       function populateFormFromCurrent() {
         const d = state.current;
         document.getElementById('f-doc-type').value = d.docType || 'Tax Invoice';
@@ -2446,6 +2474,7 @@ function sheetToObjects(sheet) {
         const existingIdx = state.register.findIndex(r => r.id === d.id);
         document.getElementById('editing-badge').textContent = existingIdx >= 0 ? 'Editing: ' + d.invNo : 'New Entry';
 
+        syncDocTypeTabs();
         renderItemsEditor();
         renderPreview();
       }
@@ -2500,7 +2529,7 @@ function sheetToObjects(sheet) {
         if (csEl) renderClientPickerDropdown(csEl.value, 'f-cons-client-dropdown');
 
         const pp = document.getElementById('f-product-preset');
-        pp.innerHTML = '<option value="">+ Quick Add Item</option>' +
+        pp.innerHTML = '<option value="">+ Add Item from Saved List</option>' +
           state.products.map((p, i) => `<option value="${i}">${esc(p.title)}${p.sub ? " - " + esc(p.sub) : ""} (₹${p.rate})</option>`).join('');
 
         renderClientsMasterList();
@@ -2563,7 +2592,7 @@ function sheetToObjects(sheet) {
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span class="font-bold text-sm text-slate-900">₹${fmtNum(t.grandTotal)}</span>
-                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-medium ${r.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${esc(r.status || 'Issued')}</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-medium ${statusBadgeClass(r.status)}">${esc(r.status || 'Issued')}</span>
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2 text-xs text-slate-600">
@@ -2588,7 +2617,7 @@ function sheetToObjects(sheet) {
               <td class="py-2 px-3"><div class="font-medium text-slate-800">${esc(r.buyerName)}</div>${r.destination ? `<div class="text-xs text-slate-500">${esc(r.destination)}</div>` : ''}</td>
               <td class="py-2 px-3 text-right">${fmtNum(t.totalQty)} ${esc(t.primaryUnit)}</td>
               <td class="py-2 px-3 text-right font-bold text-slate-900">₹${fmtNum(t.grandTotal)}</td>
-              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${r.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${esc(r.status || 'Issued')}</span></td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${statusBadgeClass(r.status)}">${esc(r.status || 'Issued')}</span></td>
               <td class="py-2 px-3 text-right whitespace-nowrap space-x-2">
                 <button type="button" class="btn-reg-load text-xs text-teal-600 hover:underline font-semibold" data-id="${esc(r.id)}">Open</button>
                 <button type="button" class="btn-reg-dup text-xs text-slate-600 hover:underline" data-id="${esc(r.id)}">Clone</button>
@@ -3093,6 +3122,16 @@ function sheetToObjects(sheet) {
           'f-cons-code': 'consCode',
           'f-cons-gstin': 'consGstin'
         };
+
+        document.querySelectorAll('.doc-type-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-doctype');
+            document.getElementById('f-doc-type').value = val;
+            state.current.docType = val;
+            syncDocTypeTabs();
+            renderPreview();
+          });
+        });
 
         Object.keys(fieldMap).forEach(elId => {
           const el = document.getElementById(elId);

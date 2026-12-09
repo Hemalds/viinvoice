@@ -1,4 +1,4 @@
-const CACHE_NAME = 'invoice-vi-v7';
+const CACHE_NAME = 'invoice-vi-v9';
 const ASSETS = [
   './',
   './index.html',
